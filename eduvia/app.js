@@ -6,6 +6,11 @@
   'use strict';
 
   const STORAGE_KEY = 'eduvia_state_v1';
+  const ACCOUNTS_KEY = 'eduvia_accounts_v1';
+  const SESSION_KEY = 'eduvia_session_v1';
+  const LOCKOUT_KEY = 'eduvia_login_lock_v1';
+  const MAX_LOGIN_ATTEMPTS = 5;
+  const LOCKOUT_MS = 30000;
   const TODAY = new Date('2026-12-31T00:00:00');
 
   const CATEGORIES = window.EDUVIA_CATEGORIES || [];
@@ -198,6 +203,7 @@
     if (viewId === 'tracker') renderTracker();
     if (viewId === 'guides') renderDocVault();
     if (viewId === 'activities') renderActivities();
+    if (viewId === 'login') clearLoginAlert();
     if (viewId === 'register') resetRegisterView();
     if (viewId === 'eligibility') syncWizardFromProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -230,7 +236,16 @@
     const intlText = p.residency === 'international' ? ' · International' : '';
 
     document.getElementById('home-first-name').textContent = first;
-    document.getElementById('home-profile-summary').textContent = `${degreeMap[p.degree] || p.degree} · ${enrollText}${intlText}`;
+    const session = getActiveSession();
+    const authLabel = session ? 'Signed in' : 'Guest';
+    document.getElementById('home-profile-summary').textContent = `${degreeMap[p.degree] || p.degree} · ${enrollText}${intlText} · ${authLabel}`;
+    const dot = document.getElementById('home-auth-dot');
+    const authBtn = document.getElementById('home-auth-action');
+    if (dot) dot.classList.toggle('guest', !session);
+    if (authBtn) {
+      authBtn.textContent = session ? 'Sign Out' : 'Sign In';
+      authBtn.setAttribute('data-nav', session ? '' : 'login');
+    }
 
     const highMatches = BENEFITS.filter((b) => computeMatch(b) >= 80).length;
     const trackedCount = Object.keys(state.tracker).length;
@@ -1173,6 +1188,243 @@
     document.addEventListener('keydown', onEsc);
   }
 
+  // ---------- Auth & Crypto Utilities ----------
+  function bytesToHex(bytes) {
+    return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    }
+    return out;
+  }
+
+  function randomHex(byteLen) {
+    const buf = new Uint8Array(byteLen);
+    crypto.getRandomValues(buf);
+    return bytesToHex(buf);
+  }
+
+  function timingSafeEqual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  async function derivePasswordHash(password, saltHex) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error('Secure Web Crypto API is unavailable in this browser context.');
+    }
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: 100000, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    );
+    return bytesToHex(new Uint8Array(bits));
+  }
+
+  function loadAccounts() {
+    try {
+      return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function saveAccounts(accounts) {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  }
+
+  function getActiveSession() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const sess = JSON.parse(raw);
+      if (!sess || !sess.token || !sess.email || Date.now() > sess.expiresAt) {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return sess;
+    } catch {
+      return null;
+    }
+  }
+
+  function createSession(email, remember) {
+    const ttl = remember ? 24 * 60 * 60 * 1000 : 2 * 60 * 60 * 1000;
+    const sess = {
+      token: randomHex(32),
+      email: email.toLowerCase(),
+      expiresAt: Date.now() + ttl
+    };
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    if (remember) localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    else sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    updateAuthHeader();
+    return sess;
+  }
+
+  function clearSession() {
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    updateAuthHeader();
+  }
+
+  function updateAuthHeader() {
+    const session = getActiveSession();
+    const loginBtn = document.getElementById('header-login-btn');
+    const regBtn = document.getElementById('header-register-btn');
+    const logoutBtn = document.getElementById('header-logout-btn');
+    if (loginBtn) loginBtn.hidden = Boolean(session);
+    if (regBtn) regBtn.hidden = Boolean(session);
+    if (logoutBtn) logoutBtn.hidden = !session;
+  }
+
+  function getLockState() {
+    try {
+      return JSON.parse(localStorage.getItem(LOCKOUT_KEY) || '{"fails":0,"until":0}');
+    } catch {
+      return { fails: 0, until: 0 };
+    }
+  }
+
+  function saveLockState(lock) {
+    localStorage.setItem(LOCKOUT_KEY, JSON.stringify(lock));
+  }
+
+  function clearLoginAlert() {
+    const alert = document.getElementById('login-alert');
+    if (alert) {
+      alert.hidden = true;
+      alert.textContent = '';
+    }
+  }
+
+  function showLoginAlert(msg) {
+    const alert = document.getElementById('login-alert');
+    if (alert) {
+      alert.textContent = msg;
+      alert.hidden = false;
+    }
+  }
+
+  function logoutUser() {
+    const prevEmail = getActiveSession()?.email || state.profile.email;
+    clearSession();
+    logActivity('profile', 'Signed out of student account', prevEmail || 'Session ended securely');
+    renderHome();
+    renderActivities();
+    switchView('login');
+    showToast('You have been signed out');
+  }
+
+  function bindAuth() {
+    const logoutBtn = document.getElementById('header-logout-btn');
+    if (logoutBtn) logoutBtn.addEventListener('click', logoutUser);
+
+    const homeAuthBtn = document.getElementById('home-auth-action');
+    if (homeAuthBtn) {
+      homeAuthBtn.addEventListener('click', (e) => {
+        if (getActiveSession()) {
+          e.stopPropagation();
+          logoutUser();
+        }
+      });
+    }
+
+    const form = document.getElementById('login-form');
+    if (!form) return;
+
+    const pwInput = document.getElementById('login-password');
+    const pwToggle = document.getElementById('login-pw-toggle');
+    pwToggle.addEventListener('click', () => {
+      const show = pwInput.type === 'password';
+      pwInput.type = show ? 'text' : 'password';
+      pwToggle.textContent = show ? 'Hide' : 'Show';
+      pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearLoginAlert();
+
+      const lock = getLockState();
+      if (lock.until && Date.now() < lock.until) {
+        const secs = Math.ceil((lock.until - Date.now()) / 1000);
+        showLoginAlert(`Too many failed attempts. Please wait ${secs}s before trying again.`);
+        return;
+      }
+
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pw = pwInput.value;
+      const remember = document.getElementById('login-remember').checked;
+
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      setFieldError('login-email', emailOk ? '' : 'Please enter a valid email address.');
+      setFieldError('login-password', pw ? '' : 'Please enter your password.');
+      if (!emailOk || !pw) return;
+
+      const accounts = loadAccounts();
+      const account = accounts[email];
+
+      const submitBtn = document.getElementById('login-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying…';
+
+      try {
+        let ok = false;
+        if (account && account.saltHex && account.hashHex) {
+          const derived = await derivePasswordHash(pw, account.saltHex);
+          ok = timingSafeEqual(derived, account.hashHex);
+        } else {
+          // Perform dummy hash to reduce timing variance on unknown emails
+          await derivePasswordHash(pw, '00112233445566778899aabbccddeeff');
+        }
+
+        if (!ok) {
+          const fails = (lock.until && Date.now() >= lock.until ? 0 : lock.fails) + 1;
+          const nextLock = fails >= MAX_LOGIN_ATTEMPTS
+            ? { fails: 0, until: Date.now() + LOCKOUT_MS }
+            : { fails, until: 0 };
+          saveLockState(nextLock);
+          showLoginAlert(
+            nextLock.until
+              ? 'Too many failed attempts. Sign-in is paused for 30 seconds.'
+              : `Invalid email or password. (${MAX_LOGIN_ATTEMPTS - fails} attempt${MAX_LOGIN_ATTEMPTS - fails === 1 ? '' : 's'} remaining)`
+          );
+          return;
+        }
+
+        saveLockState({ fails: 0, until: 0 });
+        createSession(email, remember);
+        if (account.profile) {
+          state.profile = { ...state.profile, ...account.profile };
+          saveState();
+        }
+        logActivity('profile', 'Signed in to student account', `${email}`);
+        form.reset();
+        renderSummary();
+        renderHome();
+        renderBenefitsGrid();
+        renderActivities();
+        switchView('home');
+        showToast(`Welcome back, ${state.profile.name.split(/\s+/)[0]}!`);
+      } catch (err) {
+        showLoginAlert(err.message || 'Unable to verify credentials.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }
+    });
+  }
+
   // ---------- Student Registration ----------
   function evaluatePassword(pw) {
     let score = 0;
@@ -1235,7 +1487,7 @@
       pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim();
@@ -1272,22 +1524,35 @@
 
       if (!valid) return;
 
-      // Save student profile (never persist raw plaintext password)
-      state.profile = {
-        ...state.profile,
-        name,
-        email,
-        university,
-        studentId,
-        degree,
-        enrollment,
-        residency,
-        phone,
-        registered: true,
-        registeredAt: new Date().toISOString()
-      };
+      // Save salted PBKDF2-SHA256 hash (never persist plaintext password)
+      const normEmail = email.toLowerCase();
+      try {
+        const saltHex = randomHex(16);
+        const hashHex = await derivePasswordHash(pw, saltHex);
+        const accounts = loadAccounts();
+        const profileData = {
+          name,
+          email: normEmail,
+          university,
+          studentId,
+          degree,
+          enrollment,
+          residency,
+          phone,
+          registered: true,
+          registeredAt: new Date().toISOString()
+        };
+        accounts[normEmail] = { email: normEmail, saltHex, hashHex, profile: profileData };
+        saveAccounts(accounts);
 
-      logActivity('profile', `Registered student account: ${name}`, `${university} · ${email}`);
+        state.profile = { ...state.profile, ...profileData };
+        createSession(normEmail, false);
+      } catch (err) {
+        setFieldError('reg-password', err.message || 'Unable to secure password.');
+        return;
+      }
+
+      logActivity('profile', `Registered student account: ${name}`, `${university} · ${normEmail}`);
       saveState();
       renderSummary();
       renderHome();
@@ -1298,9 +1563,9 @@
       updateStrengthMeter();
       form.hidden = true;
       document.getElementById('register-success-msg').textContent =
-        `Welcome to Eduvia, ${name.split(/\s+/)[0]}! Your profile at ${university} is active and benefit matches are updated.`;
+        `Welcome to Eduvia, ${name.split(/\s+/)[0]}! You are now signed in and your benefit matches are updated.`;
       document.getElementById('register-success').hidden = false;
-      showToast('Student account created successfully');
+      showToast('Account created & signed in');
     });
   }
 
@@ -1308,7 +1573,9 @@
   function init() {
     applyTheme(state.theme);
     bindEvents();
+    bindAuth();
     bindRegistration();
+    updateAuthHeader();
     renderSummary();
     renderHome();
     renderCategoryChips();

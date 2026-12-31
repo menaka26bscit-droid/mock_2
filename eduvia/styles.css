@@ -1900,12 +1900,58 @@ button, input, select { font-family: inherit; }
   flex-shrink: 0;
 }
 
-/* ==================== Student Registration ==================== */
-.header-register-btn {
+/* ==================== Student Registration & Login ==================== */
+.header-auth-btn {
   display: none;
 }
 @media (min-width: 960px) {
-  .header-register-btn { display: inline-flex; }
+  .header-auth-btn:not([hidden]) { display: inline-flex; }
+}
+
+.login-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .login-layout {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 36px;
+  }
+}
+
+.auth-alert {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--rose-soft);
+  color: var(--rose);
+  border: 1px solid color-mix(in srgb, var(--rose) 28%, transparent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  margin-top: 16px;
+}
+
+.auth-disclaimer {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.status-dot.guest {
+  background: var(--amber);
 }
 
 .home-register-link {
