@@ -59,7 +59,6 @@ $AssetsDir = Join-Path $AppMain "assets"
     -o "$BuildDir\unsigned.apk" `
     -I $AndroidJar `
     --manifest $Manifest `
-    -A $AssetsDir `
     --java "$BuildDir\gen" `
     --min-sdk-version 24 `
     --target-sdk-version 35 `
@@ -77,12 +76,18 @@ $ClassFiles = Get-ChildItem -Path "$BuildDir\classes" -Filter "*.class" -Recurse
 & $D8 --lib $AndroidJar --min-api 24 --output "$BuildDir\dex" $ClassFiles
 if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
-Write-Host "==> Injecting classes.dex into APK..." -ForegroundColor Cyan
+Write-Host "==> Injecting classes.dex and POSIX-normalized assets/www/* into APK..." -ForegroundColor Cyan
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open("$BuildDir\unsigned.apk", [System.IO.Compression.ZipArchiveMode]::Update)
 try {
     [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$BuildDir\dex\classes.dex", "classes.dex", [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    $AssetFiles = Get-ChildItem -Path $AssetsDir -File -Recurse
+    foreach ($file in $AssetFiles) {
+        $rel = $file.FullName.Substring($AssetsDir.Length + 1).Replace('\', '/')
+        $entryName = "assets/$rel"
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
 } finally {
     $zip.Dispose()
 }
