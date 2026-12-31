@@ -1,0 +1,445 @@
+/* =========================================================
+   Eduvia — Curated Student Benefits Dataset
+   ========================================================= */
+
+window.EDUVIA_CATEGORIES = [
+  { id: 'all', label: 'All Benefits' },
+  { id: 'scholarships', label: 'Scholarships & Aid' },
+  { id: 'tech', label: 'Tech & Software' },
+  { id: 'transit', label: 'Transit & Mobility' },
+  { id: 'housing', label: 'Food & Housing' },
+  { id: 'health', label: 'Health & Wellness' },
+  { id: 'career', label: 'Career & Learning' }
+];
+
+window.EDUVIA_DOCUMENTS = [
+  { id: 'edu-email', title: 'Verified .edu Email Address', sub: 'Unlocks instant software, cloud, and transit approvals' },
+  { id: 'student-id', title: 'Valid Student ID Card (Front & Back)', sub: 'PDF or clear photo showing current term validity' },
+  { id: 'enrollment-letter', title: 'Enrollment Verification Letter', sub: 'Download from your registrar portal for the active semester' },
+  { id: 'transcript', title: 'Unofficial Academic Transcript', sub: 'Used for merit scholarships and research stipends' },
+  { id: 'financial-aid-letter', title: 'Financial Aid Award Summary', sub: 'Needed for need-based grants, housing, and meal subsidies' },
+  { id: 'resume', title: 'Updated 1-Page Student Resume', sub: 'Speeds up travel grants, fellowships, and certification aid' }
+];
+
+window.EDUVIA_BENEFITS = [
+  {
+    id: 'merit-scholars-grant',
+    title: 'Horizon Academic Merit Scholarship',
+    provider: 'Horizon Education Foundation',
+    category: 'scholarships',
+    valueLabel: '$3,500 / yr',
+    estimatedSavings: 3500,
+    deadline: '2027-01-18',
+    effort: 'Medium',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate'],
+    enrollments: ['full-time'],
+    minGpa: 3.3,
+    tags: ['Merit Award', 'Renewable', 'International OK'],
+    summary: 'Annual tuition scholarship recognizing strong academic progress, community impact, or applied project leadership across any major.',
+    requirements: [
+      'Unofficial academic transcript (3.3+ GPA)',
+      'Short 400-word personal impact statement',
+      'Enrollment verification for the 2026–2027 term'
+    ],
+    steps: [
+      'Confirm your current GPA and download your unofficial transcript.',
+      'Draft your 400-word statement focusing on one meaningful initiative.',
+      'Submit the online application before the January deadline.'
+    ],
+    officialUrl: 'https://studentaid.gov/'
+  },
+  {
+    id: 'first-gen-bridge',
+    title: 'First-Gen Student Success Grant',
+    provider: 'National Access Initiative',
+    category: 'scholarships',
+    valueLabel: '$2,500 grant',
+    estimatedSavings: 2500,
+    deadline: '2027-01-25',
+    effort: 'Medium',
+    internationalEligible: false,
+    instantClaim: false,
+    needBased: true,
+    degrees: ['undergraduate', 'highschool'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 2.5,
+    tags: ['Need-Based', 'Books & Tuition'],
+    summary: 'Direct financial assistance covering textbooks, lab fees, and tuition gaps for first-generation college students.',
+    requirements: [
+      'Financial aid award letter or income summary',
+      'Enrollment confirmation (full-time or part-time)',
+      'Brief statement on educational goals'
+    ],
+    steps: [
+      'Gather your financial aid summary from your campus portal.',
+      'Complete the eligibility self-attestation form.',
+      'Receive disbursement decision within 3 weeks of closing.'
+    ],
+    officialUrl: 'https://studentaid.gov/'
+  },
+  {
+    id: 'stem-research-fellowship',
+    title: 'Applied Research & Innovation Stipend',
+    provider: 'Eduvia Academic Partner Network',
+    category: 'scholarships',
+    valueLabel: '$4,000 stipend',
+    estimatedSavings: 4000,
+    deadline: '2027-02-14',
+    effort: 'Detailed',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time'],
+    minGpa: 3.2,
+    tags: ['Research', 'Stipend', 'All Disciplines'],
+    summary: 'Flexible research stipend supporting capstone builds, lab materials, data sets, or independent faculty-mentored studies.',
+    requirements: [
+      '1-page project proposal summary',
+      'Faculty advisor email confirmation',
+      'Updated student resume and transcript'
+    ],
+    steps: [
+      'Align your project scope with a faculty advisor or mentor.',
+      'Upload the 1-page proposal and rough budget breakdown.',
+      'Track review milestones inside your Eduvia Tracker.'
+    ],
+    officialUrl: 'https://www.nsf.gov/'
+  },
+  {
+    id: 'github-student-pack',
+    title: 'Student Developer Pack & Cloud Credits',
+    provider: 'GitHub Education & Partners',
+    category: 'tech',
+    valueLabel: '$1,200+ value',
+    estimatedSavings: 1200,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: true,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd', 'highschool'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Free Tools', 'Cloud Credits', 'Instant'],
+    summary: 'Free access to professional IDEs, cloud hosting credits, custom domain names, AI coding assistants, and learning platforms.',
+    requirements: [
+      'Verified .edu email or photo of valid student ID',
+      'Active GitHub account'
+    ],
+    steps: [
+      'Add and verify your academic email in account settings.',
+      'Upload your student ID or enrollment proof if prompted.',
+      'Activate partner offers like domains and cloud credits immediately.'
+    ],
+    officialUrl: 'https://education.github.com/pack'
+  },
+  {
+    id: 'creative-suite-discount',
+    title: 'Design & Productivity Suite (Student Plan)',
+    provider: 'Campus Digital Commons',
+    category: 'tech',
+    valueLabel: '$420 / yr saved',
+    estimatedSavings: 420,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: true,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd', 'highschool'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Design Tools', 'Instant', 'International OK'],
+    summary: 'Up to 65% off creative editing, prototyping, and note-taking software including cloud storage for coursework.',
+    requirements: [
+      'Active academic email address',
+      'Enrollment status check at checkout'
+    ],
+    steps: [
+      'Select the student pricing plan on the provider portal.',
+      'Verify with your university email address.',
+      'Download apps on up to two personal devices.'
+    ],
+    officialUrl: 'https://www.notion.so/product/notion-for-education'
+  },
+  {
+    id: 'laptop-device-subsidy',
+    title: 'Hardware & Laptop Purchase Subsidy',
+    provider: 'Digital Equity Campus Fund',
+    category: 'tech',
+    valueLabel: 'Up to $500 off',
+    estimatedSavings: 500,
+    deadline: '2027-01-20',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: true,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Hardware', 'Need-Based', 'Reimbursement'],
+    summary: 'One-time voucher or reimbursement toward a laptop, tablet, or assistive tech essential for online exams and coursework.',
+    requirements: [
+      'Enrollment verification letter',
+      'Brief statement of technology need',
+      'Quote or receipt from approved vendor'
+    ],
+    steps: [
+      'Request pre-approval before purchasing your device.',
+      'Submit the vendor quote or receipt with your student ID.',
+      'Receive voucher code or direct deposit within 10 business days.'
+    ],
+    officialUrl: 'https://www.fcc.gov/'
+  },
+  {
+    id: 'metro-campus-pass',
+    title: 'Unlimited Metro & Bus Semester Pass',
+    provider: 'Regional Transit Authority',
+    category: 'transit',
+    valueLabel: '$360 / yr saved',
+    estimatedSavings: 360,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: true,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd', 'highschool'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Transit', '50% Off', 'Instant'],
+    summary: 'Heavily discounted unlimited rides on city buses, light rail, and metro lines linked directly to your student ID or mobile wallet.',
+    requirements: [
+      'Valid student ID card',
+      'Active semester registration'
+    ],
+    steps: [
+      'Link your student ID in the regional transit mobile app.',
+      'Verify enrollment using your university single sign-on.',
+      'Tap to ride immediately across all local zones.'
+    ],
+    officialUrl: 'https://www.transit.dot.gov/'
+  },
+  {
+    id: 'intercity-rail-discount',
+    title: 'Intercity Rail & Coach Student Discount',
+    provider: 'National Rail Youth Program',
+    category: 'transit',
+    valueLabel: '25% off fares',
+    estimatedSavings: 240,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: true,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Travel', 'Weekend Trips', 'Instant'],
+    summary: 'Year-round savings on regional trains and intercity buses for holiday travel, internships, and campus visits.',
+    requirements: [
+      'Student status verification (ages 17–26 or enrolled ID)'
+    ],
+    steps: [
+      'Create a free traveler profile with your student email.',
+      'Apply the student discount code automatically at booking.'
+    ],
+    officialUrl: 'https://www.amtrak.com/'
+  },
+  {
+    id: 'campus-bikeshare-credit',
+    title: 'Micro-Mobility & Bike-Share Credit',
+    provider: 'Green Commute Coalition',
+    category: 'transit',
+    valueLabel: '$120 credit',
+    estimatedSavings: 120,
+    deadline: '2027-02-01',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: true,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Eco-Friendly', 'Bike Share', 'Instant'],
+    summary: 'Annual membership discount plus monthly ride credits for e-bikes and docked bikes around campus neighborhoods.',
+    requirements: [
+      'Verified .edu email address'
+    ],
+    steps: [
+      'Open the bike-share app and tap University Membership.',
+      'Enter your academic email to unlock instant ride credits.'
+    ],
+    officialUrl: 'https://www.transportation.gov/'
+  },
+  {
+    id: 'meal-assistance-stipend',
+    title: 'Campus Meal & Grocery Assistance Program',
+    provider: 'Student Basic Needs Office',
+    category: 'housing',
+    valueLabel: '$900 / yr',
+    estimatedSavings: 900,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: true,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Food Support', 'Confidential', 'Flexible'],
+    summary: 'Monthly grocery vouchers and swipes valid at campus dining halls and partner neighborhood markets with confidential review.',
+    requirements: [
+      'Active enrollment in at least 6 credits',
+      'Simple self-reported monthly budget form'
+    ],
+    steps: [
+      'Submit the short confidential basic-needs request.',
+      'Pick up your pantry/dining card or activate digital vouchers.',
+      'Renew automatically each semester while enrolled.'
+    ],
+    officialUrl: 'https://www.fns.usda.gov/snap/students'
+  },
+  {
+    id: 'off-campus-rent-relief',
+    title: 'Off-Campus Housing & Utility Micro-Grant',
+    provider: 'Community Student Stability Fund',
+    category: 'housing',
+    valueLabel: '$1,100 grant',
+    estimatedSavings: 1100,
+    deadline: '2027-01-22',
+    effort: 'Medium',
+    internationalEligible: false,
+    instantClaim: false,
+    needBased: true,
+    degrees: ['undergraduate', 'graduate'],
+    enrollments: ['full-time'],
+    minGpa: 0,
+    tags: ['Rent Relief', 'Utilities', 'Need-Based'],
+    summary: 'One-time emergency or semester support to cover security deposits, winter heating bills, or temporary rent shortfalls.',
+    requirements: [
+      'Copy of current lease or utility bill',
+      'Financial aid summary or brief hardship note',
+      'Enrollment verification letter'
+    ],
+    steps: [
+      'Upload your lease or latest utility invoice.',
+      'Complete the 5-minute financial context form.',
+      'Funds are paid directly to your student account or landlord.'
+    ],
+    officialUrl: 'https://www.hud.gov/'
+  },
+  {
+    id: 'teletherapy-wellness-plan',
+    title: 'Free Mental Health & Teletherapy Sessions',
+    provider: 'Campus Care Alliance',
+    category: 'health',
+    valueLabel: '$750 / yr value',
+    estimatedSavings: 750,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: true,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['24/7 Support', 'No Copay', 'Confidential'],
+    summary: 'Twelve zero-copay video or chat therapy sessions per academic year plus 24/7 crisis support and guided stress workshops.',
+    requirements: [
+      'University single sign-on or student ID number'
+    ],
+    steps: [
+      'Log in with your campus credentials on the wellness portal.',
+      'Choose a counselor by specialty, language, or time zone.',
+      'Book your first session at no cost.'
+    ],
+    officialUrl: 'https://www.samhsa.gov/'
+  },
+  {
+    id: 'dental-vision-subsidy',
+    title: 'Student Dental & Vision Coverage Voucher',
+    provider: 'Health Access Student Network',
+    category: 'health',
+    valueLabel: '$380 / yr saved',
+    estimatedSavings: 380,
+    deadline: '2027-02-10',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time'],
+    minGpa: 0,
+    tags: ['Vision', 'Dental', 'International OK'],
+    summary: 'Covers annual eye exams, prescription lenses allowance, and two preventative dental cleanings at partner clinics.',
+    requirements: [
+      'Proof of current enrollment',
+      'Basic student health registration'
+    ],
+    steps: [
+      'Select an in-network clinic near campus.',
+      'Submit your coverage voucher code during scheduling.'
+    ],
+    officialUrl: 'https://www.healthcare.gov/'
+  },
+  {
+    id: 'cert-exam-voucher',
+    title: 'Industry Certification Exam Voucher',
+    provider: 'FutureSkills Career Foundation',
+    category: 'career',
+    valueLabel: '$300 voucher',
+    estimatedSavings: 300,
+    deadline: '2027-01-30',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Cloud / AI', 'Career', 'Exam Fee'],
+    summary: 'Covers up to 100% of exam registration fees for recognized cloud, cybersecurity, data analytics, or project management credentials.',
+    requirements: [
+      'Valid student ID verification',
+      'Completion of free prep module or practice test'
+    ],
+    steps: [
+      'Pick your target certification track.',
+      'Complete the short readiness quiz to unlock your code.',
+      'Schedule your proctored exam online or at a testing center.'
+    ],
+    officialUrl: 'https://www.coursera.org/'
+  },
+  {
+    id: 'conference-travel-grant',
+    title: 'Conference & Hackathon Travel Grant',
+    provider: 'Global Student Exchange Fund',
+    category: 'career',
+    valueLabel: '$650 travel aid',
+    estimatedSavings: 650,
+    deadline: '2027-02-20',
+    effort: 'Medium',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time'],
+    minGpa: 2.8,
+    tags: ['Travel', 'Networking', 'International OK'],
+    summary: 'Reimburses event tickets, shared lodging, and economy transit for academic conferences, case competitions, and hackathons.',
+    requirements: [
+      'Event acceptance email or registration confirmation',
+      'Updated 1-page resume',
+      'Estimated travel cost breakdown'
+    ],
+    steps: [
+      'Register or get accepted to your chosen student event.',
+      'Submit your estimated budget at least 2 weeks before departure.',
+      'Upload receipts after the event for rapid reimbursement.'
+    ],
+    officialUrl: 'https://www.ieee.org/'
+  }
+];

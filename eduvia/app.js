@@ -1,0 +1,1023 @@
+/* =========================================================
+   Eduvia — Application Controller & State Management
+   ========================================================= */
+
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'eduvia_state_v1';
+  const TODAY = new Date('2026-12-31T00:00:00');
+
+  const CATEGORIES = window.EDUVIA_CATEGORIES || [];
+  const BENEFITS = window.EDUVIA_BENEFITS || [];
+  const DOCUMENTS = window.EDUVIA_DOCUMENTS || [];
+
+  const DEFAULT_STATE = {
+    theme: 'light',
+    profile: {
+      name: 'Maya Sharma',
+      university: 'State University',
+      email: 'maya.s@state.edu',
+      degree: 'undergraduate',
+      enrollment: 'full-time',
+      residency: 'domestic',
+      campus: 'off-campus',
+      gpa: 3.7,
+      financialNeed: true,
+      priorities: ['scholarships', 'tech']
+    },
+    tracker: {
+      'github-student-pack': { status: 'approved', checks: [0, 1] },
+      'merit-scholars-grant': { status: 'in-progress', checks: [0] },
+      'metro-campus-pass': { status: 'saved', checks: [] }
+    },
+    docVault: ['edu-email', 'student-id'],
+    filters: {
+      category: 'all',
+      search: '',
+      sort: 'match',
+      quick: []
+    },
+    trackerTab: 'all',
+    activeView: 'discover',
+    wizardStep: 1
+  };
+
+  let state = loadState();
+  let activeBenefitId = null;
+
+  // ---------- Utilities ----------
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+        filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) },
+        tracker: parsed.tracker || structuredClone(DEFAULT_STATE.tracker),
+        docVault: Array.isArray(parsed.docVault) ? parsed.docVault : [...DEFAULT_STATE.docVault]
+      };
+    } catch {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors in restricted browsing modes
+    }
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatMoney(num) {
+    return '$' + Number(num || 0).toLocaleString('en-US');
+  }
+
+  function getCategoryLabel(id) {
+    const cat = CATEGORIES.find((c) => c.id === id);
+    return cat ? cat.label : id;
+  }
+
+  function getCategoryIcon(cat) {
+    const icons = {
+      scholarships: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+      tech: '<rect width="18" height="12" x="3" y="4" rx="2"/><path d="M2 20h20"/>',
+      transit: '<rect width="16" height="14" x="4" y="3" rx="2"/><path d="M4 11h16M8 17l-1 3M16 17l1 3"/><circle cx="8.5" cy="14.5" r="0.8"/><circle cx="15.5" cy="14.5" r="0.8"/>',
+      housing: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/>',
+      health: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+      career: '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>'
+    };
+    const path = icons[cat] || icons.scholarships;
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  }
+
+  function getDeadlineInfo(deadline) {
+    if (!deadline || deadline === 'Rolling') {
+      return { text: 'Rolling', days: 999, urgent: false };
+    }
+    const target = new Date(deadline + 'T00:00:00');
+    const days = Math.ceil((target - TODAY) / (1000 * 60 * 60 * 24));
+    if (days < 0) return { text: 'Closed', days, urgent: false };
+    if (days === 0) return { text: 'Ends today', days, urgent: true };
+    if (days <= 25) return { text: `Ends in ${days}d`, days, urgent: true };
+    const formatted = target.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return { text: `Due ${formatted}`, days, urgent: false };
+  }
+
+  function computeMatch(benefit) {
+    const p = state.profile;
+    let score = 62;
+
+    if (benefit.degrees.includes(p.degree)) score += 16;
+    else score -= 28;
+
+    if (benefit.enrollments.includes(p.enrollment)) score += 8;
+    else score -= 18;
+
+    if (p.residency === 'international') {
+      if (benefit.internationalEligible) score += 8;
+      else score -= 42;
+    } else {
+      score += 4;
+    }
+
+    if (benefit.minGpa > 0) {
+      if (Number(p.gpa) >= benefit.minGpa) score += 6;
+      else score -= 22;
+    }
+
+    if (benefit.needBased && p.financialNeed) score += 10;
+    if (Array.isArray(p.priorities) && p.priorities.includes(benefit.category)) score += 9;
+    if (benefit.instantClaim) score += 4;
+
+    return Math.max(18, Math.min(99, Math.round(score)));
+  }
+
+  function getMatchClass(score) {
+    if (score >= 80) return 'match-high';
+    if (score >= 60) return 'match-mid';
+    return 'match-low';
+  }
+
+  function getInitials(name) {
+    const parts = (name || 'Student').trim().split(/\s+/);
+    return parts.slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  }
+
+  function showToast(message) {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  // ---------- Theme & Navigation ----------
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    saveState();
+  }
+
+  function switchView(viewId) {
+    state.activeView = viewId;
+    document.querySelectorAll('.view').forEach((sec) => {
+      const match = sec.id === `view-${viewId}`;
+      sec.hidden = !match;
+      sec.classList.toggle('active', match);
+    });
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      if (btn.classList.contains('nav-link') || btn.classList.contains('mobile-nav-btn')) {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === viewId);
+      }
+    });
+    if (viewId === 'tracker') renderTracker();
+    if (viewId === 'guides') renderDocVault();
+    if (viewId === 'eligibility') syncWizardFromProfile();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    saveState();
+  }
+
+  // ---------- Header & Hero Stats ----------
+  function renderSummary() {
+    const p = state.profile;
+    const first = p.name.split(/\s+/)[0] || 'Student';
+    const lastInit = (p.name.split(/\s+/)[1] || '').charAt(0);
+    document.getElementById('header-avatar').textContent = getInitials(p.name);
+    document.getElementById('header-profile-label').textContent = lastInit ? `${first} ${lastInit}.` : first;
+
+    const degreeMap = {
+      undergraduate: 'Undergraduate',
+      graduate: 'Graduate',
+      phd: 'Doctoral',
+      highschool: 'Incoming Student'
+    };
+    const enrollText = p.enrollment === 'full-time' ? 'Full-time' : 'Part-time';
+    const intlText = p.residency === 'international' ? ' · International' : '';
+    document.getElementById('summary-profile-line').textContent = `${degreeMap[p.degree] || p.degree} · ${enrollText}${intlText}`;
+    document.getElementById('summary-university-line').textContent = p.university;
+
+    const enriched = BENEFITS.map((b) => ({
+      ...b,
+      match: computeMatch(b),
+      dl: getDeadlineInfo(b.deadline)
+    }));
+
+    const highMatches = enriched.filter((b) => b.match >= 80);
+    const totalValue = highMatches.reduce((sum, b) => sum + b.estimatedSavings, 0);
+    const savedCount = Object.keys(state.tracker).length;
+    const closingSoon = enriched.filter((b) => b.dl.urgent).length;
+
+    document.getElementById('stat-total-value').textContent = formatMoney(totalValue);
+    document.getElementById('stat-match-pill').textContent = `${highMatches.length} high matches`;
+    document.getElementById('stat-available-count').textContent = BENEFITS.length;
+    document.getElementById('stat-saved-count').textContent = savedCount;
+    document.getElementById('stat-closing-soon').textContent = closingSoon;
+
+    const navBadge = document.getElementById('nav-tracker-count');
+    const mobBadge = document.getElementById('mobile-tracker-count');
+    [navBadge, mobBadge].forEach((el) => {
+      if (!el) return;
+      el.textContent = savedCount;
+      el.hidden = savedCount === 0;
+    });
+  }
+
+  // ---------- Categories & Discover Grid ----------
+  function renderCategoryChips() {
+    const container = document.getElementById('category-chips');
+    container.innerHTML = CATEGORIES.map((cat) => {
+      const count = cat.id === 'all'
+        ? BENEFITS.length
+        : BENEFITS.filter((b) => b.category === cat.id).length;
+      const active = state.filters.category === cat.id ? 'active' : '';
+      return `
+        <button type="button" class="category-chip ${active}" role="tab" aria-selected="${active ? 'true' : 'false'}" data-category="${esc(cat.id)}">
+          ${esc(cat.label)}
+          <span class="chip-count">${count}</span>
+        </button>`;
+    }).join('');
+
+    container.querySelectorAll('.category-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filters.category = btn.getAttribute('data-category');
+        renderCategoryChips();
+        renderBenefitsGrid();
+        saveState();
+      });
+    });
+  }
+
+  function getFilteredBenefits() {
+    const q = state.filters.search.trim().toLowerCase();
+    const quick = state.filters.quick || [];
+
+    let list = BENEFITS.map((b) => ({
+      ...b,
+      match: computeMatch(b),
+      dl: getDeadlineInfo(b.deadline)
+    }));
+
+    if (state.filters.category !== 'all') {
+      list = list.filter((b) => b.category === state.filters.category);
+    }
+
+    if (q) {
+      list = list.filter((b) =>
+        b.title.toLowerCase().includes(q) ||
+        b.provider.toLowerCase().includes(q) ||
+        b.summary.toLowerCase().includes(q) ||
+        b.tags.some((t) => t.toLowerCase().includes(q)) ||
+        getCategoryLabel(b.category).toLowerCase().includes(q)
+      );
+    }
+
+    if (quick.includes('high-match')) list = list.filter((b) => b.match >= 80);
+    if (quick.includes('ending-soon')) list = list.filter((b) => b.dl.urgent);
+    if (quick.includes('international')) list = list.filter((b) => b.internationalEligible);
+    if (quick.includes('instant')) list = list.filter((b) => b.instantClaim);
+    if (quick.includes('saved')) list = list.filter((b) => Boolean(state.tracker[b.id]));
+
+    switch (state.filters.sort) {
+      case 'value':
+        list.sort((a, b) => b.estimatedSavings - a.estimatedSavings);
+        break;
+      case 'deadline':
+        list.sort((a, b) => a.dl.days - b.dl.days);
+        break;
+      case 'alpha':
+        list.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      case 'match':
+      default:
+        list.sort((a, b) => b.match - a.match || b.estimatedSavings - a.estimatedSavings);
+        break;
+    }
+
+    return list;
+  }
+
+  function renderBenefitsGrid() {
+    const grid = document.getElementById('benefits-grid');
+    const empty = document.getElementById('empty-state');
+    const countEl = document.getElementById('results-count');
+    const resetBtn = document.getElementById('reset-filters-btn');
+    const clearSearch = document.getElementById('search-clear');
+
+    const hasFilters = state.filters.category !== 'all' || state.filters.search.trim() !== '' || state.filters.quick.length > 0;
+    resetBtn.hidden = !hasFilters;
+    clearSearch.hidden = state.filters.search.trim() === '';
+
+    document.querySelectorAll('.filter-pill').forEach((pill) => {
+      pill.classList.toggle('active', state.filters.quick.includes(pill.getAttribute('data-quick')));
+    });
+
+    const items = getFilteredBenefits();
+    countEl.textContent = items.length === BENEFITS.length
+      ? `Showing all ${BENEFITS.length} student benefits`
+      : `Showing ${items.length} of ${BENEFITS.length} benefits`;
+
+    if (items.length === 0) {
+      grid.innerHTML = '';
+      empty.hidden = false;
+      return;
+    }
+
+    empty.hidden = true;
+    grid.innerHTML = items.map((b) => {
+      const isSaved = Boolean(state.tracker[b.id]);
+      return `
+        <article class="benefit-card" data-benefit-id="${esc(b.id)}" tabindex="0" role="button" aria-label="View details for ${esc(b.title)}">
+          <div class="card-top">
+            <div class="card-icon cat-${esc(b.category)}">${getCategoryIcon(b.category)}</div>
+            <div class="card-top-right">
+              <span class="match-chip ${getMatchClass(b.match)}">${b.match}% Match</span>
+              <button type="button" class="bookmark-btn ${isSaved ? 'saved' : ''}" data-save-id="${esc(b.id)}" aria-label="${isSaved ? 'Remove from tracker' : 'Save benefit'}" title="${isSaved ? 'Saved' : 'Save benefit'}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <h3 class="card-title">${esc(b.title)}</h3>
+            <p class="card-provider">${esc(b.provider)}</p>
+          </div>
+          <p class="card-desc">${esc(b.summary)}</p>
+          <div class="card-tags">
+            ${b.tags.slice(0, 3).map((t) => `<span class="mini-tag">${esc(t)}</span>`).join('')}
+          </div>
+          <div class="card-footer">
+            <span class="card-value">${esc(b.valueLabel)}</span>
+            <span class="card-deadline ${b.dl.urgent ? 'urgent' : ''}">${esc(b.dl.text)}</span>
+          </div>
+        </article>`;
+    }).join('');
+
+    grid.querySelectorAll('.benefit-card').forEach((card) => {
+      const id = card.getAttribute('data-benefit-id');
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-save-id]')) return;
+        openBenefitDetail(id);
+      });
+      card.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('[data-save-id]')) {
+          e.preventDefault();
+          openBenefitDetail(id);
+        }
+      });
+    });
+
+    grid.querySelectorAll('[data-save-id]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSaveBenefit(btn.getAttribute('data-save-id'));
+      });
+    });
+  }
+
+  function resetAllFilters() {
+    state.filters = { category: 'all', search: '', sort: state.filters.sort, quick: [] };
+    document.getElementById('search-input').value = '';
+    renderCategoryChips();
+    renderBenefitsGrid();
+    saveState();
+  }
+
+  function toggleSaveBenefit(id) {
+    const benefit = BENEFITS.find((b) => b.id === id);
+    if (!benefit) return;
+    if (state.tracker[id]) {
+      delete state.tracker[id];
+      showToast(`Removed "${benefit.title}" from tracker`);
+    } else {
+      state.tracker[id] = { status: 'saved', checks: [] };
+      showToast(`Saved "${benefit.title}" to My Tracker`);
+    }
+    saveState();
+    renderSummary();
+    renderBenefitsGrid();
+    if (state.activeView === 'tracker') renderTracker();
+    if (activeBenefitId === id) updateDrawerSaveButton(id);
+  }
+
+  // ---------- Benefit Detail Drawer ----------
+  function openBenefitDetail(id) {
+    const b = BENEFITS.find((item) => item.id === id);
+    if (!b) return;
+    activeBenefitId = id;
+
+    const match = computeMatch(b);
+    const dl = getDeadlineInfo(b.deadline);
+    const entry = state.tracker[id] || { status: 'saved', checks: [] };
+
+    document.getElementById('drawer-category').textContent = getCategoryLabel(b.category);
+    const matchEl = document.getElementById('drawer-match');
+    matchEl.textContent = `${match}% Match`;
+    matchEl.className = `match-chip ${getMatchClass(match)}`;
+
+    const body = document.getElementById('drawer-body');
+    body.innerHTML = `
+      <div class="drawer-hero">
+        <h2 id="drawer-title">${esc(b.title)}</h2>
+        <p class="drawer-provider">${esc(b.provider)}</p>
+      </div>
+
+      <div class="detail-kv-grid">
+        <div class="kv-box">
+          <span>Estimated Value</span>
+          <strong>${esc(b.valueLabel)}</strong>
+        </div>
+        <div class="kv-box">
+          <span>Deadline</span>
+          <strong>${esc(dl.text)}</strong>
+        </div>
+        <div class="kv-box">
+          <span>Effort Level</span>
+          <strong>${esc(b.effort)}</strong>
+        </div>
+        <div class="kv-box">
+          <span>International Students</span>
+          <strong>${b.internationalEligible ? 'Eligible' : 'Domestic Only'}</strong>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Overview</h4>
+        <p>${esc(b.summary)}</p>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Required Documents Checklist</h4>
+        <div class="checklist-group">
+          ${b.requirements.map((req, idx) => {
+            const checked = entry.checks.includes(idx);
+            return `
+              <label class="check-item ${checked ? 'checked' : ''}">
+                <input type="checkbox" data-req-idx="${idx}" ${checked ? 'checked' : ''} />
+                <span>
+                  <span class="check-title">${esc(req)}</span>
+                </span>
+              </label>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h4>How to Claim</h4>
+        <ol class="steps-list">
+          ${b.steps.map((s) => `<li>${esc(s)}</li>`).join('')}
+        </ol>
+      </div>
+
+      ${state.tracker[id] ? `
+      <div class="drawer-section">
+        <h4>Application Status</h4>
+        <select id="drawer-status-select" class="form-control">
+          <option value="saved" ${entry.status === 'saved' ? 'selected' : ''}>Saved</option>
+          <option value="in-progress" ${entry.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+          <option value="submitted" ${entry.status === 'submitted' ? 'selected' : ''}>Submitted</option>
+          <option value="approved" ${entry.status === 'approved' ? 'selected' : ''}>Approved</option>
+        </select>
+      </div>` : ''}
+    `;
+
+    body.querySelectorAll('[data-req-idx]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const idx = Number(input.getAttribute('data-req-idx'));
+        if (!state.tracker[id]) {
+          state.tracker[id] = { status: 'in-progress', checks: [] };
+        }
+        const checks = new Set(state.tracker[id].checks);
+        if (input.checked) checks.add(idx);
+        else checks.delete(idx);
+        state.tracker[id].checks = Array.from(checks);
+        input.closest('.check-item').classList.toggle('checked', input.checked);
+        saveState();
+        renderSummary();
+        updateDrawerSaveButton(id);
+      });
+    });
+
+    const statusSel = document.getElementById('drawer-status-select');
+    if (statusSel) {
+      statusSel.addEventListener('change', () => {
+        state.tracker[id].status = statusSel.value;
+        saveState();
+        showToast('Application status updated');
+        if (state.activeView === 'tracker') renderTracker();
+      });
+    }
+
+    const applyBtn = document.getElementById('drawer-apply-btn');
+    applyBtn.href = b.officialUrl;
+
+    updateDrawerSaveButton(id);
+    document.getElementById('detail-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function updateDrawerSaveButton(id) {
+    const btn = document.getElementById('drawer-save-btn');
+    if (!btn) return;
+    btn.textContent = state.tracker[id] ? 'Saved in Tracker' : 'Save Benefit';
+  }
+
+  function closeDetailDrawer() {
+    document.getElementById('detail-overlay').hidden = true;
+    document.body.style.overflow = '';
+    activeBenefitId = null;
+  }
+
+  // ---------- Tracker View ----------
+  function renderTracker() {
+    const entries = Object.entries(state.tracker)
+      .map(([id, meta]) => {
+        const b = BENEFITS.find((x) => x.id === id);
+        if (!b) return null;
+        return { ...b, ...meta, dl: getDeadlineInfo(b.deadline) };
+      })
+      .filter(Boolean);
+
+    const counts = { all: entries.length, saved: 0, 'in-progress': 0, submitted: 0, approved: 0 };
+    let approvedValue = 0;
+    let totalTrackedValue = 0;
+
+    entries.forEach((e) => {
+      counts[e.status] = (counts[e.status] || 0) + 1;
+      totalTrackedValue += e.estimatedSavings;
+      if (e.status === 'approved') approvedValue += e.estimatedSavings;
+    });
+
+    document.getElementById('tracker-stats-grid').innerHTML = `
+      <div class="stat-tile">
+        <div class="stat-tile-label">Tracked Benefits</div>
+        <div class="stat-tile-num">${entries.length}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-label">Pipeline Value</div>
+        <div class="stat-tile-num">${formatMoney(totalTrackedValue)}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-label">Approved Value</div>
+        <div class="stat-tile-num" style="color: var(--emerald)">${formatMoney(approvedValue)}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-label">In Progress</div>
+        <div class="stat-tile-num">${counts['in-progress'] || 0}</div>
+      </div>
+    `;
+
+    document.querySelectorAll('.tracker-tab').forEach((tab) => {
+      tab.classList.toggle('active', tab.getAttribute('data-tstatus') === state.trackerTab);
+    });
+
+    const filtered = state.trackerTab === 'all'
+      ? entries
+      : entries.filter((e) => e.status === state.trackerTab);
+
+    const listEl = document.getElementById('tracker-list');
+    const emptyEl = document.getElementById('tracker-empty');
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '';
+      emptyEl.hidden = false;
+      return;
+    }
+
+    emptyEl.hidden = true;
+    filtered.sort((a, b) => a.dl.days - b.dl.days);
+
+    listEl.innerHTML = filtered.map((e) => `
+      <article class="tracker-row">
+        <div class="tracker-row-main">
+          <div class="card-icon cat-${esc(e.category)}">${getCategoryIcon(e.category)}</div>
+          <div>
+            <h4>${esc(e.title)}</h4>
+            <p class="tracker-row-meta">${esc(e.provider)} &middot; ${esc(e.valueLabel)} &middot; <span class="${e.dl.urgent ? 'card-deadline urgent' : ''}">${esc(e.dl.text)}</span></p>
+            <p class="tracker-row-meta">${e.checks.length}/${e.requirements.length} checklist items ready</p>
+          </div>
+        </div>
+        <div class="tracker-row-controls">
+          <select class="status-select" data-track-status="${esc(e.id)}" aria-label="Status for ${esc(e.title)}">
+            <option value="saved" ${e.status === 'saved' ? 'selected' : ''}>Saved</option>
+            <option value="in-progress" ${e.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+            <option value="submitted" ${e.status === 'submitted' ? 'selected' : ''}>Submitted</option>
+            <option value="approved" ${e.status === 'approved' ? 'selected' : ''}>Approved</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" data-open-id="${esc(e.id)}">Checklist</button>
+          <button type="button" class="icon-btn" data-remove-id="${esc(e.id)}" aria-label="Remove ${esc(e.title)}" title="Remove">&times;</button>
+        </div>
+      </article>
+    `).join('');
+
+    listEl.querySelectorAll('[data-track-status]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const id = sel.getAttribute('data-track-status');
+        if (state.tracker[id]) {
+          state.tracker[id].status = sel.value;
+          saveState();
+          renderTracker();
+          showToast('Updated application status');
+        }
+      });
+    });
+
+    listEl.querySelectorAll('[data-open-id]').forEach((btn) => {
+      btn.addEventListener('click', () => openBenefitDetail(btn.getAttribute('data-open-id')));
+    });
+
+    listEl.querySelectorAll('[data-remove-id]').forEach((btn) => {
+      btn.addEventListener('click', () => toggleSaveBenefit(btn.getAttribute('data-remove-id')));
+    });
+  }
+
+  // ---------- Guides & Document Vault ----------
+  function renderDocVault() {
+    const list = document.getElementById('doc-vault-list');
+    const prog = document.getElementById('doc-vault-progress');
+    prog.textContent = `${state.docVault.length}/${DOCUMENTS.length} ready`;
+
+    list.innerHTML = DOCUMENTS.map((doc) => {
+      const checked = state.docVault.includes(doc.id);
+      return `
+        <label class="check-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" data-doc-id="${esc(doc.id)}" ${checked ? 'checked' : ''} />
+          <span>
+            <span class="check-title">${esc(doc.title)}</span>
+            <span class="check-sub">${esc(doc.sub)}</span>
+          </span>
+        </label>`;
+    }).join('');
+
+    list.querySelectorAll('[data-doc-id]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const id = input.getAttribute('data-doc-id');
+        const set = new Set(state.docVault);
+        if (input.checked) set.add(id);
+        else set.delete(id);
+        state.docVault = Array.from(set);
+        saveState();
+        renderDocVault();
+      });
+    });
+  }
+
+  // ---------- Eligibility Wizard ----------
+  function syncWizardFromProfile() {
+    const p = state.profile;
+    const deg = document.querySelector(`input[name="degree"][value="${p.degree}"]`);
+    if (deg) deg.checked = true;
+    document.getElementById('wiz-enrollment').value = p.enrollment;
+    document.getElementById('wiz-residency').value = p.residency;
+    document.getElementById('wiz-campus').value = p.campus || 'off-campus';
+    document.getElementById('wiz-gpa').value = String(p.gpa >= 3.7 ? '3.7' : p.gpa >= 3.2 ? '3.3' : '2.8');
+    document.getElementById('wiz-financial-need').checked = Boolean(p.financialNeed);
+
+    document.querySelectorAll('input[name="priorities"]').forEach((cb) => {
+      cb.checked = (p.priorities || []).includes(cb.value);
+    });
+    updateWizardUI();
+  }
+
+  function collectWizardIntoProfile() {
+    const deg = document.querySelector('input[name="degree"]:checked');
+    if (deg) state.profile.degree = deg.value;
+    state.profile.enrollment = document.getElementById('wiz-enrollment').value;
+    state.profile.residency = document.getElementById('wiz-residency').value;
+    state.profile.campus = document.getElementById('wiz-campus').value;
+    state.profile.gpa = Number(document.getElementById('wiz-gpa').value);
+    state.profile.financialNeed = document.getElementById('wiz-financial-need').checked;
+    state.profile.priorities = Array.from(document.querySelectorAll('input[name="priorities"]:checked')).map((c) => c.value);
+    saveState();
+    renderSummary();
+    renderBenefitsGrid();
+  }
+
+  function updateWizardUI() {
+    const step = state.wizardStep;
+    document.getElementById('wizard-progress-bar').style.width = `${step * 25}%`;
+
+    document.querySelectorAll('.w-step').forEach((el) => {
+      const n = Number(el.getAttribute('data-wstep'));
+      el.classList.toggle('active', n === step);
+      el.classList.toggle('done', n < step);
+    });
+    document.querySelectorAll('.wizard-panel').forEach((panel) => {
+      panel.classList.toggle('active', Number(panel.getAttribute('data-panel')) === step);
+    });
+
+    document.getElementById('wiz-prev-btn').hidden = step === 1;
+    document.getElementById('wiz-next-btn').hidden = step === 4;
+    document.getElementById('wiz-finish-btn').hidden = step !== 4;
+
+    if (step === 4) renderWizardResults();
+  }
+
+  function renderWizardResults() {
+    const matches = BENEFITS
+      .map((b) => ({ ...b, match: computeMatch(b), dl: getDeadlineInfo(b.deadline) }))
+      .sort((a, b) => b.match - a.match || b.estimatedSavings - a.estimatedSavings)
+      .slice(0, 6);
+
+    const total = matches.filter((m) => m.match >= 75).reduce((s, m) => s + m.estimatedSavings, 0);
+    document.getElementById('wizard-results-value').textContent = formatMoney(total);
+    document.getElementById('wizard-results-summary').textContent =
+      `We found ${matches.filter((m) => m.match >= 80).length} high-match opportunities tailored to your selections.`;
+
+    const container = document.getElementById('wizard-results-list');
+    container.innerHTML = matches.map((b) => `
+      <div class="wiz-result-row">
+        <div class="wiz-result-info">
+          <strong>${esc(b.title)}</strong>
+          <span>${esc(b.provider)} &middot; ${esc(b.valueLabel)} &middot; ${esc(b.dl.text)}</span>
+        </div>
+        <div class="wiz-result-actions">
+          <span class="match-chip ${getMatchClass(b.match)}">${b.match}% Match</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-wiz-open="${esc(b.id)}">View</button>
+        </div>
+      </div>
+    `).join('');
+
+    container.querySelectorAll('[data-wiz-open]').forEach((btn) => {
+      btn.addEventListener('click', () => openBenefitDetail(btn.getAttribute('data-wiz-open')));
+    });
+  }
+
+  // ---------- Profile Modal ----------
+  function openProfileModal() {
+    const p = state.profile;
+    document.getElementById('prof-name').value = p.name;
+    document.getElementById('prof-university').value = p.university;
+    document.getElementById('prof-email').value = p.email || '';
+    document.getElementById('prof-degree').value = p.degree;
+    document.getElementById('prof-enrollment').value = p.enrollment;
+    document.getElementById('prof-residency').value = p.residency;
+    document.getElementById('profile-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeProfileModal() {
+    document.getElementById('profile-overlay').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  // ---------- Eduvia Smart Assistant ----------
+  let chatInitialized = false;
+
+  function openAssistant() {
+    if (!chatInitialized) {
+      appendChat('bot', `Hi ${esc(state.profile.name.split(/\s+/)[0] || 'there')}! I can recommend scholarships, software discounts, upcoming deadlines, or international-eligible student aid. What are you looking for?`);
+      chatInitialized = true;
+    }
+    document.getElementById('assistant-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('chat-input').focus();
+  }
+
+  function closeAssistant() {
+    document.getElementById('assistant-overlay').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function appendChat(role, html) {
+    const box = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = `chat-bubble ${role}`;
+    div.innerHTML = html;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function answerAssistant(prompt) {
+    const q = prompt.toLowerCase();
+    const ranked = BENEFITS.map((b) => ({ ...b, match: computeMatch(b), dl: getDeadlineInfo(b.deadline) }));
+
+    let picks = [];
+    let intro = '';
+
+    if (q.includes('scholar') || q.includes('grant') || q.includes('money') || q.includes('aid')) {
+      intro = 'Here are your strongest scholarship and grant matches:';
+      picks = ranked.filter((b) => b.category === 'scholarships').sort((a, b) => b.match - a.match).slice(0, 3);
+    } else if (q.includes('tech') || q.includes('soft') || q.includes('laptop') || q.includes('cloud') || q.includes('free')) {
+      intro = 'Top tech and software perks you can claim quickly:';
+      picks = ranked.filter((b) => b.category === 'tech').sort((a, b) => b.match - a.match).slice(0, 3);
+    } else if (q.includes('deadline') || q.includes('soon') || q.includes('due') || q.includes('urgent')) {
+      intro = 'These benefits have the soonest upcoming deadlines:';
+      picks = ranked.filter((b) => b.dl.days < 900).sort((a, b) => a.dl.days - b.dl.days).slice(0, 3);
+    } else if (q.includes('internat') || q.includes('visa') || q.includes('f-1') || q.includes('j-1')) {
+      intro = 'Benefits explicitly open to international students:';
+      picks = ranked.filter((b) => b.internationalEligible).sort((a, b) => b.estimatedSavings - a.estimatedSavings).slice(0, 3);
+    } else if (q.includes('transit') || q.includes('bus') || q.includes('rail') || q.includes('commut') || q.includes('bike')) {
+      intro = 'Transit and commuting discounts available right now:';
+      picks = ranked.filter((b) => b.category === 'transit');
+    } else if (q.includes('food') || q.includes('meal') || q.includes('rent') || q.includes('housing')) {
+      intro = 'Food and housing support programs you can check:';
+      picks = ranked.filter((b) => b.category === 'housing');
+    } else if (q.includes('health') || q.includes('therapy') || q.includes('dental') || q.includes('mental')) {
+      intro = 'Health and wellness benefits available to students:';
+      picks = ranked.filter((b) => b.category === 'health');
+    } else if (q.includes('document') || q.includes('paper') || q.includes('verify')) {
+      return `Most applications only need your <strong>.edu email</strong>, <strong>student ID card</strong>, and an <strong>enrollment verification letter</strong>. Open the <em>Guides</em> tab to check off your Document Vault!`;
+    } else {
+      intro = 'Based on your current profile, these are your top 3 overall matches:';
+      picks = ranked.sort((a, b) => b.match - a.match || b.estimatedSavings - a.estimatedSavings).slice(0, 3);
+    }
+
+    const itemsHtml = picks.map((b) => `<li><strong>${esc(b.title)}</strong> — ${esc(b.valueLabel)} (${b.match}% match, ${esc(b.dl.text)})</li>`).join('');
+    return `${intro}<ul>${itemsHtml}</ul>`;
+  }
+
+  // ---------- Wire Events ----------
+  function bindEvents() {
+    document.querySelectorAll('[data-nav]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (el.tagName === 'A') e.preventDefault();
+        switchView(el.getAttribute('data-nav'));
+      });
+    });
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    const searchInput = document.getElementById('search-input');
+    searchInput.value = state.filters.search;
+    searchInput.addEventListener('input', () => {
+      state.filters.search = searchInput.value;
+      renderBenefitsGrid();
+      saveState();
+    });
+
+    document.getElementById('search-clear').addEventListener('click', () => {
+      state.filters.search = '';
+      searchInput.value = '';
+      searchInput.focus();
+      renderBenefitsGrid();
+      saveState();
+    });
+
+    const sortSelect = document.getElementById('sort-select');
+    sortSelect.value = state.filters.sort;
+    sortSelect.addEventListener('change', () => {
+      state.filters.sort = sortSelect.value;
+      renderBenefitsGrid();
+      saveState();
+    });
+
+    document.querySelectorAll('.filter-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const key = pill.getAttribute('data-quick');
+        const set = new Set(state.filters.quick);
+        if (set.has(key)) set.delete(key);
+        else set.add(key);
+        state.filters.quick = Array.from(set);
+        renderBenefitsGrid();
+        saveState();
+      });
+    });
+
+    document.getElementById('reset-filters-btn').addEventListener('click', resetAllFilters);
+    document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+
+    // Drawer
+    document.getElementById('drawer-close').addEventListener('click', closeDetailDrawer);
+    document.getElementById('detail-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-overlay') closeDetailDrawer();
+    });
+    document.getElementById('drawer-save-btn').addEventListener('click', () => {
+      if (activeBenefitId) toggleSaveBenefit(activeBenefitId);
+    });
+
+    // Tracker tabs
+    document.querySelectorAll('.tracker-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.trackerTab = tab.getAttribute('data-tstatus');
+        renderTracker();
+        saveState();
+      });
+    });
+
+    // Wizard
+    document.getElementById('wiz-next-btn').addEventListener('click', () => {
+      collectWizardIntoProfile();
+      if (state.wizardStep < 4) {
+        state.wizardStep += 1;
+        updateWizardUI();
+      }
+    });
+    document.getElementById('wiz-prev-btn').addEventListener('click', () => {
+      if (state.wizardStep > 1) {
+        state.wizardStep -= 1;
+        updateWizardUI();
+      }
+    });
+    document.getElementById('wiz-finish-btn').addEventListener('click', () => {
+      state.wizardStep = 1;
+      state.filters.sort = 'match';
+      document.getElementById('sort-select').value = 'match';
+      switchView('discover');
+      renderBenefitsGrid();
+      showToast('Matches updated with your profile');
+    });
+
+    // Profile modal
+    ['open-profile-btn', 'edit-profile-inline'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', openProfileModal);
+    });
+    ['profile-close', 'profile-cancel'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', closeProfileModal);
+    });
+    document.getElementById('profile-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'profile-overlay') closeProfileModal();
+    });
+    document.getElementById('profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.profile.name = document.getElementById('prof-name').value.trim() || 'Student';
+      state.profile.university = document.getElementById('prof-university').value.trim() || 'University';
+      state.profile.email = document.getElementById('prof-email').value.trim();
+      state.profile.degree = document.getElementById('prof-degree').value;
+      state.profile.enrollment = document.getElementById('prof-enrollment').value;
+      state.profile.residency = document.getElementById('prof-residency').value;
+      saveState();
+      renderSummary();
+      renderBenefitsGrid();
+      closeProfileModal();
+      showToast('Profile saved & match scores updated');
+    });
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      applyTheme(state.theme);
+      renderSummary();
+      renderCategoryChips();
+      renderBenefitsGrid();
+      renderTracker();
+      renderDocVault();
+      closeProfileModal();
+      showToast('Demo data restored');
+    });
+
+    // Assistant drawer
+    ['open-assistant-header', 'hero-assistant-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', openAssistant);
+    });
+    document.getElementById('assistant-close').addEventListener('click', closeAssistant);
+    document.getElementById('assistant-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'assistant-overlay') closeAssistant();
+    });
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendChat('user', esc(text));
+      setTimeout(() => appendChat('bot', answerAssistant(text)), 180);
+    });
+    document.querySelectorAll('#chat-suggestions .chip-sm').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const prompt = chip.getAttribute('data-prompt');
+        appendChat('user', esc(prompt));
+        setTimeout(() => appendChat('bot', answerAssistant(prompt)), 180);
+      });
+    });
+
+    // Global Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailDrawer();
+        closeProfileModal();
+        closeAssistant();
+      }
+    });
+  }
+
+  // ---------- Init ----------
+  function init() {
+    applyTheme(state.theme);
+    bindEvents();
+    renderSummary();
+    renderCategoryChips();
+    renderBenefitsGrid();
+    renderDocVault();
+    switchView(state.activeView || 'discover');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
