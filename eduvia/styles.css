@@ -1785,6 +1785,104 @@ button, input, select { font-family: inherit; }
   color: var(--amber);
 }
 
+.guide-picker-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (min-width: 520px) {
+  .guide-picker-row {
+    flex-direction: row;
+  }
+  .guide-picker-row .form-control {
+    flex: 1;
+  }
+}
+
+.drawer-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.drawer-section-head h4 {
+  margin-bottom: 0;
+}
+
+.step-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+.step-guide-item:hover {
+  border-color: var(--border-strong);
+}
+.step-guide-item input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all var(--transition);
+}
+
+.step-guide-item.done {
+  border-color: color-mix(in srgb, var(--emerald) 40%, var(--border));
+  background: color-mix(in srgb, var(--emerald-soft) 50%, var(--bg));
+}
+.step-guide-item.done .step-num {
+  background: var(--emerald);
+  color: #fff;
+}
+.step-guide-item.done .step-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.step-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.step-text {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
 .proc-note {
   margin-top: 10px;
   padding: 10px 12px;

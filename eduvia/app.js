@@ -735,7 +735,8 @@
 
     const match = computeMatch(b);
     const dl = getDeadlineInfo(b.deadline);
-    const entry = state.tracker[id] || { status: 'saved', checks: [] };
+    const entry = state.tracker[id] || { status: 'saved', checks: [], stepsDone: [] };
+    if (!Array.isArray(entry.stepsDone)) entry.stepsDone = [];
 
     document.getElementById('drawer-category').textContent = getCategoryLabel(b.category);
     const matchEl = document.getElementById('drawer-match');
@@ -816,11 +817,25 @@
       </div>
 
       <div class="drawer-section">
-        <h4>Application Procedures</h4>
-        <ol class="steps-list">
-          ${b.steps.map((s) => `<li>${esc(s)}</li>`).join('')}
-        </ol>
-        <p class="proc-note">${b.instantClaim ? 'Processing: Usually approved instantly via academic email or campus SSO.' : 'Processing: Standard committee review — keep an eye on your deadline and checklist above.'}</p>
+        <div class="drawer-section-head">
+          <h4>Step-by-Step Application Guidance</h4>
+          <span class="pill pill-indigo" id="drawer-steps-progress">${entry.stepsDone.length}/${b.steps.length} done</span>
+        </div>
+        <div class="step-guide-list">
+          ${b.steps.map((s, idx) => {
+            const done = entry.stepsDone.includes(idx);
+            return `
+              <label class="step-guide-item ${done ? 'done' : ''}">
+                <input type="checkbox" data-step-idx="${idx}" ${done ? 'checked' : ''} />
+                <span class="step-num" aria-hidden="true">${done ? '&#10003;' : idx + 1}</span>
+                <span class="step-copy">
+                  <span class="step-kicker">Step ${idx + 1}</span>
+                  <span class="step-text">${esc(s)}</span>
+                </span>
+              </label>`;
+          }).join('')}
+        </div>
+        <p class="proc-note">${b.instantClaim ? 'Processing: Usually approved instantly via academic email or campus SSO.' : 'Processing: Standard committee review — complete each step above before the deadline.'}</p>
       </div>
 
       ${state.tracker[id] ? `
@@ -846,6 +861,33 @@
         else checks.delete(idx);
         state.tracker[id].checks = Array.from(checks);
         input.closest('.check-item').classList.toggle('checked', input.checked);
+        saveState();
+        renderSummary();
+        updateDrawerSaveButton(id);
+      });
+    });
+
+    body.querySelectorAll('[data-step-idx]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const idx = Number(input.getAttribute('data-step-idx'));
+        if (!state.tracker[id]) {
+          state.tracker[id] = { status: 'in-progress', checks: [], stepsDone: [] };
+        }
+        if (!Array.isArray(state.tracker[id].stepsDone)) {
+          state.tracker[id].stepsDone = [];
+        }
+        const doneSet = new Set(state.tracker[id].stepsDone);
+        if (input.checked) doneSet.add(idx);
+        else doneSet.delete(idx);
+        state.tracker[id].stepsDone = Array.from(doneSet);
+        const item = input.closest('.step-guide-item');
+        if (item) {
+          item.classList.toggle('done', input.checked);
+          const num = item.querySelector('.step-num');
+          if (num) num.innerHTML = input.checked ? '&#10003;' : String(idx + 1);
+        }
+        const progEl = document.getElementById('drawer-steps-progress');
+        if (progEl) progEl.textContent = `${state.tracker[id].stepsDone.length}/${b.steps.length} done`;
         saveState();
         renderSummary();
         updateDrawerSaveButton(id);
@@ -1929,12 +1971,23 @@
     });
   }
 
+  function populateGuidePicker() {
+    const sel = document.getElementById('guide-benefit-select');
+    const btn = document.getElementById('guide-open-btn');
+    if (!sel || !btn) return;
+    sel.innerHTML = BENEFITS.map((b) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
+    btn.addEventListener('click', () => {
+      if (sel.value) openBenefitDetail(sel.value);
+    });
+  }
+
   // ---------- Init ----------
   function init() {
     applyTheme(state.theme);
     bindEvents();
     bindAuth();
     bindRegistration();
+    populateGuidePicker();
     updateAuthHeader();
     renderSummary();
     renderHome();
