@@ -663,18 +663,23 @@
     <section id="view-guides" class="view" aria-labelledby="guides-heading" hidden>
       <div class="container section-pad">
         <div class="section-header">
-          <span class="eyebrow-tag">Resource Center</span>
-          <h2 id="guides-heading">Guides &amp; Document Checklist</h2>
-          <p>Everything you need to verify your student status once and apply faster to every opportunity.</p>
+          <span class="eyebrow-tag">Required Documents</span>
+          <h2 id="guides-heading">Required Documents &amp; Guides</h2>
+          <p>Review every document name, description, and accepted format so you can prepare once and apply faster to every benefit.</p>
         </div>
 
         <div class="guides-grid">
           <article class="guide-card">
             <div class="guide-card-head">
-              <h3>Universal Document Vault</h3>
-              <span class="pill pill-indigo" id="doc-vault-progress">0/6 ready</span>
+              <h3>Document Checklist</h3>
+              <span class="pill pill-indigo" id="doc-vault-progress">0/8 ready</span>
             </div>
-            <p class="guide-card-desc">Check off documents you already have ready on your phone or laptop so applications take minutes.</p>
+            <p class="guide-card-desc">Check off documents you already have ready on your phone or laptop. Use the filters below to spot missing items.</p>
+            <div class="tracker-tabs doc-filter-tabs" role="tablist" aria-label="Filter documents">
+              <button type="button" class="tracker-tab active" data-dfilter="all">All Documents</button>
+              <button type="button" class="tracker-tab" data-dfilter="ready">Ready</button>
+              <button type="button" class="tracker-tab" data-dfilter="missing">Needed</button>
+            </div>
             <div id="doc-vault-list" class="checklist-group">
               <!-- Populated by JS -->
             </div>

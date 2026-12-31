@@ -13,12 +13,70 @@ window.EDUVIA_CATEGORIES = [
 ];
 
 window.EDUVIA_DOCUMENTS = [
-  { id: 'edu-email', title: 'Verified .edu Email Address', sub: 'Unlocks instant software, cloud, and transit approvals' },
-  { id: 'student-id', title: 'Valid Student ID Card (Front & Back)', sub: 'PDF or clear photo showing current term validity' },
-  { id: 'enrollment-letter', title: 'Enrollment Verification Letter', sub: 'Download from your registrar portal for the active semester' },
-  { id: 'transcript', title: 'Unofficial Academic Transcript', sub: 'Used for merit scholarships and research stipends' },
-  { id: 'financial-aid-letter', title: 'Financial Aid Award Summary', sub: 'Needed for need-based grants, housing, and meal subsidies' },
-  { id: 'resume', title: 'Updated 1-Page Student Resume', sub: 'Speeds up travel grants, fellowships, and certification aid' }
+  {
+    id: 'edu-email',
+    title: 'Verified .edu Email Address',
+    sub: 'Your official university or college email address used for instant academic verification across software, cloud, and transit portals.',
+    format: 'Email Verification',
+    required: true,
+    usedFor: 'Tech Perks, Transit, Instant Approvals'
+  },
+  {
+    id: 'student-id',
+    title: 'Valid Student ID Card (Front & Back)',
+    sub: 'A clear photo or PDF scan showing your full name, institution logo, and active semester validity date.',
+    format: 'PDF / JPG / PNG · max 2 MB',
+    required: true,
+    usedFor: 'Transit Passes, Discounts, Campus Aid'
+  },
+  {
+    id: 'enrollment-letter',
+    title: 'Enrollment Verification Letter',
+    sub: 'Official letter downloaded from your registrar portal confirming active full-time or part-time enrollment for the current term.',
+    format: 'PDF · max 2 MB',
+    required: true,
+    usedFor: 'Scholarships, Grants, Housing Aid'
+  },
+  {
+    id: 'transcript',
+    title: 'Unofficial Academic Transcript',
+    sub: 'Recent grade report displaying your cumulative GPA, completed courses, and academic standing for merit reviews.',
+    format: 'PDF · max 5 MB',
+    required: true,
+    usedFor: 'Merit Scholarships & Research Stipends'
+  },
+  {
+    id: 'financial-aid-letter',
+    title: 'Financial Aid Award Summary',
+    sub: 'Latest financial aid statement or income summary verifying eligibility for need-based grants and living assistance.',
+    format: 'PDF · max 3 MB',
+    required: false,
+    usedFor: 'Need-Based Aid, Meal & Rent Relief'
+  },
+  {
+    id: 'resume',
+    title: 'Updated 1-Page Student Resume',
+    sub: 'Concise summary of coursework, projects, internships, and volunteer leadership to speed up grant and fellowship forms.',
+    format: 'PDF · max 2 MB',
+    required: false,
+    usedFor: 'Travel Grants, Fellowships & Career Aid'
+  },
+  {
+    id: 'lease-utility',
+    title: 'Lease Agreement or Utility Bill',
+    sub: 'Current rental agreement or recent utility statement in your name when applying for off-campus housing or utility relief.',
+    format: 'PDF / JPG · max 3 MB',
+    required: false,
+    usedFor: 'Off-Campus Rent & Utility Micro-Grants'
+  },
+  {
+    id: 'personal-statement',
+    title: 'Personal Impact Statement (Draft)',
+    sub: 'Short 300–500 word essay highlighting your academic goals, community contribution, or project plans for scholarship committees.',
+    format: 'DOCX / PDF · text copy',
+    required: false,
+    usedFor: 'Merit & First-Gen Scholarships'
+  }
 ];
 
 window.EDUVIA_UPDATES = [

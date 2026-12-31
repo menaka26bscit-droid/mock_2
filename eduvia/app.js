@@ -54,6 +54,7 @@
     },
     trackerTab: 'all',
     activityFilter: 'all',
+    docFilter: 'all',
     activeView: 'home',
     wizardStep: 1
   };
@@ -990,14 +991,37 @@
     const prog = document.getElementById('doc-vault-progress');
     prog.textContent = `${state.docVault.length}/${DOCUMENTS.length} ready`;
 
-    list.innerHTML = DOCUMENTS.map((doc) => {
+    document.querySelectorAll('[data-dfilter]').forEach((tab) => {
+      tab.classList.toggle('active', tab.getAttribute('data-dfilter') === state.docFilter);
+    });
+
+    const filtered = DOCUMENTS.filter((doc) => {
+      const ready = state.docVault.includes(doc.id);
+      if (state.docFilter === 'ready') return ready;
+      if (state.docFilter === 'missing') return !ready;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<p class="check-sub" style="padding: 12px 4px;">No documents in this filter.</p>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((doc) => {
       const checked = state.docVault.includes(doc.id);
       return `
         <label class="check-item ${checked ? 'checked' : ''}">
           <input type="checkbox" data-doc-id="${esc(doc.id)}" ${checked ? 'checked' : ''} />
           <span>
-            <span class="check-title">${esc(doc.title)}</span>
+            <span class="doc-card-head">
+              <span class="check-title">${esc(doc.title)}</span>
+              <span class="doc-req-badge ${doc.required ? 'required' : 'optional'}">${doc.required ? 'Core' : 'Situational'}</span>
+            </span>
             <span class="check-sub">${esc(doc.sub)}</span>
+            <span class="doc-meta-row">
+              ${doc.format ? `<span class="doc-tag">${esc(doc.format)}</span>` : ''}
+              ${doc.usedFor ? `<span class="doc-tag">Used for: ${esc(doc.usedFor)}</span>` : ''}
+            </span>
           </span>
         </label>`;
     }).join('');
@@ -1300,6 +1324,15 @@
       tab.addEventListener('click', () => {
         state.activityFilter = tab.getAttribute('data-afilter');
         renderActivities();
+        saveState();
+      });
+    });
+
+    // Document filter tabs
+    document.querySelectorAll('[data-dfilter]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.docFilter = tab.getAttribute('data-dfilter');
+        renderDocVault();
         saveState();
       });
     });
