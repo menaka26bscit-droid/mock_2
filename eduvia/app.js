@@ -227,18 +227,34 @@
     saveState();
   }
 
-  function switchView(viewId) {
+  function closeMobileMenu() {
+    const panel = document.getElementById('mobile-menu-panel');
+    const btn = document.getElementById('mobile-menu-btn');
+    if (panel) panel.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function switchView(viewId, skipHash) {
+    if (!viewId || !document.getElementById(`view-${viewId}`)) return;
     state.activeView = viewId;
+    closeMobileMenu();
     document.querySelectorAll('.view').forEach((sec) => {
       const match = sec.id === `view-${viewId}`;
       sec.hidden = !match;
       sec.classList.toggle('active', match);
     });
     document.querySelectorAll('[data-nav]').forEach((btn) => {
-      if (btn.classList.contains('nav-link') || btn.classList.contains('mobile-nav-btn')) {
+      if (
+        btn.classList.contains('nav-link') ||
+        btn.classList.contains('mobile-nav-btn') ||
+        btn.classList.contains('mobile-menu-link')
+      ) {
         btn.classList.toggle('active', btn.getAttribute('data-nav') === viewId);
       }
     });
+    if (!skipHash && window.location.hash !== `#${viewId}`) {
+      history.replaceState(null, '', `#${viewId}`);
+    }
     if (viewId === 'home') renderHome();
     if (viewId === 'dashboard') renderDashboard();
     if (viewId === 'saved') renderSavedItems();
@@ -1690,7 +1706,7 @@
       intro = 'Health and wellness benefits available to students:';
       picks = ranked.filter((b) => b.category === 'health');
     } else if (q.includes('document') || q.includes('paper') || q.includes('verify')) {
-      return `Most applications only need your <strong>.edu email</strong>, <strong>student ID card</strong>, and an <strong>enrollment verification letter</strong>. Open the <em>Guides</em> tab to check off your Document Vault!`;
+      return `Most applications only need your <strong>.edu email</strong>, <strong>student ID card</strong>, and an <strong>enrollment verification letter</strong>. Open the <em>Documents</em> tab to check off your Document Checklist!`;
     } else {
       intro = 'Based on your current profile, these are your top 3 overall matches:';
       picks = ranked.sort((a, b) => b.match - a.match || b.estimatedSavings - a.estimatedSavings).slice(0, 3);
@@ -1704,9 +1720,28 @@
   function bindEvents() {
     document.querySelectorAll('[data-nav]').forEach((el) => {
       el.addEventListener('click', (e) => {
+        const target = el.getAttribute('data-nav');
+        if (!target) return;
         if (el.tagName === 'A') e.preventDefault();
-        switchView(el.getAttribute('data-nav'));
+        switchView(target);
       });
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+    if (mobileMenuBtn && mobileMenuPanel) {
+      mobileMenuBtn.addEventListener('click', () => {
+        const willOpen = mobileMenuPanel.hidden;
+        mobileMenuPanel.hidden = !willOpen;
+        mobileMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    }
+
+    window.addEventListener('hashchange', () => {
+      const hashView = window.location.hash.replace('#', '');
+      if (hashView && document.getElementById(`view-${hashView}`)) {
+        switchView(hashView, true);
+      }
     });
 
     document.getElementById('theme-toggle').addEventListener('click', () => {
@@ -2003,6 +2038,7 @@
         closeProfileModal();
         closeAssistant();
         closeNotifications();
+        closeMobileMenu();
       }
     });
   }
@@ -2154,9 +2190,15 @@
     const loginBtn = document.getElementById('header-login-btn');
     const regBtn = document.getElementById('header-register-btn');
     const logoutBtn = document.getElementById('header-logout-btn');
+    const mobLogin = document.getElementById('mob-login-btn');
+    const mobReg = document.getElementById('mob-register-btn');
+    const mobLogout = document.getElementById('mob-logout-btn');
     if (loginBtn) loginBtn.hidden = Boolean(session);
     if (regBtn) regBtn.hidden = Boolean(session);
     if (logoutBtn) logoutBtn.hidden = !session;
+    if (mobLogin) mobLogin.hidden = Boolean(session);
+    if (mobReg) mobReg.hidden = Boolean(session);
+    if (mobLogout) mobLogout.hidden = !session;
   }
 
   function getLockState() {
@@ -2200,6 +2242,8 @@
   function bindAuth() {
     const logoutBtn = document.getElementById('header-logout-btn');
     if (logoutBtn) logoutBtn.addEventListener('click', logoutUser);
+    const mobLogoutBtn = document.getElementById('mob-logout-btn');
+    if (mobLogoutBtn) mobLogoutBtn.addEventListener('click', logoutUser);
 
     const homeAuthBtn = document.getElementById('home-auth-action');
     if (homeAuthBtn) {
@@ -2838,7 +2882,11 @@
     renderBenefitsGrid();
     renderDocVault();
     renderActivities();
-    switchView(state.activeView || 'home');
+    const initialHash = window.location.hash.replace('#', '');
+    const startView = (initialHash && document.getElementById(`view-${initialHash}`))
+      ? initialHash
+      : (state.activeView || 'home');
+    switchView(startView, true);
     initSplashScreen();
     hydrateFromDB();
   }
