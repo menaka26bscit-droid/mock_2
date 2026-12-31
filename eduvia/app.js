@@ -48,6 +48,7 @@
     docVault: ['edu-email', 'student-id'],
     quizBest: 0,
     dismissedUpdates: [],
+    bookmarkedUpdates: [],
     filters: {
       category: 'all',
       search: '',
@@ -78,6 +79,7 @@
         tracker: parsed.tracker || structuredClone(DEFAULT_STATE.tracker),
         activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_STATE.activities),
         dismissedUpdates: Array.isArray(parsed.dismissedUpdates) ? parsed.dismissedUpdates : [],
+        bookmarkedUpdates: Array.isArray(parsed.bookmarkedUpdates) ? parsed.bookmarkedUpdates : [],
         docVault: Array.isArray(parsed.docVault) ? parsed.docVault : [...DEFAULT_STATE.docVault]
       };
     } catch {
@@ -362,7 +364,9 @@
 
     // Available benefits spotlight (top 6)
     const benList = document.getElementById('dash-benefit-list');
-    benList.innerHTML = enriched.slice(0, 6).map((b) => `
+    benList.innerHTML = enriched.slice(0, 6).map((b) => {
+      const isSaved = Boolean(state.tracker[b.id]);
+      return `
       <article class="dash-benefit-item">
         <div class="dash-benefit-left">
           <div class="card-icon cat-${esc(b.category)}">${getCategoryIcon(b.category)}</div>
@@ -373,13 +377,25 @@
         </div>
         <div class="dash-benefit-right">
           <span class="match-chip ${getMatchClass(b.match)}">${b.match}%</span>
+          <button type="button" class="bookmark-btn ${isSaved ? 'saved' : ''}" data-dash-save="${esc(b.id)}" aria-label="${isSaved ? 'Remove bookmark' : 'Bookmark benefit'}" title="${isSaved ? 'Bookmarked' : 'Bookmark'}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" data-dash-open="${esc(b.id)}">View</button>
         </div>
-      </article>
-    `).join('');
+      </article>`;
+    }).join('');
 
     benList.querySelectorAll('[data-dash-open]').forEach((btn) => {
       btn.addEventListener('click', () => openBenefitDetail(btn.getAttribute('data-dash-open')));
+    });
+
+    benList.querySelectorAll('[data-dash-save]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleSaveBenefit(btn.getAttribute('data-dash-save'));
+        renderDashboard();
+      });
     });
 
     // Important updates feed
@@ -397,7 +413,9 @@
     if (activeUpdates.length === 0) {
       updList.innerHTML = `<p class="dash-benefit-meta">No pending updates right now. Click "Restore all" to view previous announcements.</p>`;
     } else {
-      updList.innerHTML = activeUpdates.map((u) => `
+      updList.innerHTML = activeUpdates.map((u) => {
+        const isBookmarked = state.bookmarkedUpdates.includes(u.id);
+        return `
         <article class="update-card">
           <div class="update-card-top">
             <span class="pill ${badgeClass[u.type] || 'pill-indigo'}">${esc(u.badge)}</span>
@@ -407,16 +425,40 @@
           <p>${esc(u.detail)}</p>
           <div class="update-card-actions">
             <button type="button" class="text-link" ${u.benefitId ? `data-upd-benefit="${esc(u.benefitId)}"` : `data-upd-nav="${esc(u.navTarget || 'discover')}"`}>${esc(u.actionLabel)} &rarr;</button>
-            <button type="button" class="update-dismiss" data-upd-dismiss="${esc(u.id)}">Dismiss</button>
+            <div class="update-card-right">
+              <button type="button" class="bookmark-btn ${isBookmarked ? 'saved' : ''}" data-upd-bookmark="${esc(u.id)}" aria-label="${isBookmarked ? 'Remove bookmarked update' : 'Bookmark update'}" title="${isBookmarked ? 'Bookmarked' : 'Bookmark update'}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </button>
+              <button type="button" class="update-dismiss" data-upd-dismiss="${esc(u.id)}">Dismiss</button>
+            </div>
           </div>
-        </article>
-      `).join('');
+        </article>`;
+      }).join('');
 
       updList.querySelectorAll('[data-upd-benefit]').forEach((btn) => {
         btn.addEventListener('click', () => openBenefitDetail(btn.getAttribute('data-upd-benefit')));
       });
       updList.querySelectorAll('[data-upd-nav]').forEach((btn) => {
         btn.addEventListener('click', () => switchView(btn.getAttribute('data-upd-nav')));
+      });
+      updList.querySelectorAll('[data-upd-bookmark]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-upd-bookmark');
+          const upd = UPDATES.find((x) => x.id === id);
+          const idx = state.bookmarkedUpdates.indexOf(id);
+          if (idx >= 0) {
+            state.bookmarkedUpdates.splice(idx, 1);
+            showToast('Removed bookmarked update');
+          } else {
+            state.bookmarkedUpdates.push(id);
+            if (upd) logActivity('benefit', `Bookmarked update: ${upd.title}`, 'Saved in your Dashboard bookmarks');
+            showToast('Update bookmarked');
+          }
+          saveState();
+          renderDashboard();
+        });
       });
       updList.querySelectorAll('[data-upd-dismiss]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -427,6 +469,67 @@
           showToast('Update dismissed');
         });
       });
+    }
+
+    // Saved Bookmarks panel (benefits + important updates)
+    const bmSub = document.getElementById('dash-bookmarks-sub');
+    const bmList = document.getElementById('dash-bookmarks-list');
+    if (bmList && bmSub) {
+      const bmBenefits = Object.keys(state.tracker)
+        .map((id) => BENEFITS.find((b) => b.id === id))
+        .filter(Boolean)
+        .map((b) => ({ kind: 'benefit', id: b.id, title: b.title, meta: `Benefit · ${b.valueLabel}` }));
+      const bmUpdates = state.bookmarkedUpdates
+        .map((id) => UPDATES.find((u) => u.id === id))
+        .filter(Boolean)
+        .map((u) => ({ kind: 'update', id: u.id, title: u.title, meta: `Update · ${u.date}`, benefitId: u.benefitId, navTarget: u.navTarget }));
+      const allBookmarks = [...bmUpdates, ...bmBenefits];
+
+      bmSub.textContent = allBookmarks.length
+        ? `${bmBenefits.length} benefit${bmBenefits.length === 1 ? '' : 's'} · ${bmUpdates.length} update${bmUpdates.length === 1 ? '' : 's'}`
+        : 'Bookmark benefits or updates for quick access';
+
+      if (allBookmarks.length === 0) {
+        bmList.innerHTML = `<p class="dash-benefit-meta">No bookmarks yet. Tap the bookmark icon on any benefit or update to save it here.</p>`;
+      } else {
+        bmList.innerHTML = allBookmarks.slice(0, 6).map((item) => `
+          <div class="bookmark-row">
+            <div class="bookmark-row-info">
+              <strong>${esc(item.title)}</strong>
+              <span>${esc(item.meta)}</span>
+            </div>
+            <div class="bookmark-row-actions">
+              <button type="button" class="text-link" data-bm-open-kind="${item.kind}" data-bm-open-id="${esc(item.benefitId || item.id)}" data-bm-open-nav="${esc(item.navTarget || '')}">Open</button>
+              <button type="button" class="update-dismiss" data-bm-rem-kind="${item.kind}" data-bm-rem-id="${esc(item.id)}" aria-label="Remove bookmark">&times;</button>
+            </div>
+          </div>
+        `).join('');
+
+        bmList.querySelectorAll('[data-bm-open-kind]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const kind = btn.getAttribute('data-bm-open-kind');
+            const id = btn.getAttribute('data-bm-open-id');
+            const nav = btn.getAttribute('data-bm-open-nav');
+            if (kind === 'benefit' || (id && BENEFITS.some((b) => b.id === id))) openBenefitDetail(id);
+            else if (nav) switchView(nav);
+          });
+        });
+
+        bmList.querySelectorAll('[data-bm-rem-kind]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const kind = btn.getAttribute('data-bm-rem-kind');
+            const id = btn.getAttribute('data-bm-rem-id');
+            if (kind === 'benefit') {
+              toggleSaveBenefit(id);
+            } else {
+              state.bookmarkedUpdates = state.bookmarkedUpdates.filter((x) => x !== id);
+              saveState();
+              showToast('Removed bookmarked update');
+            }
+            renderDashboard();
+          });
+        });
+      }
     }
 
     // Application status bars
@@ -1696,6 +1799,18 @@
       renderDashboard();
       showToast('All updates restored');
     });
+
+    const dashViewSaved = document.getElementById('dash-view-saved-btn');
+    if (dashViewSaved) {
+      dashViewSaved.addEventListener('click', () => {
+        state.filters.category = 'all';
+        state.filters.quick = ['saved'];
+        renderCategoryChips();
+        renderBenefitsGrid();
+        saveState();
+        switchView('discover');
+      });
+    }
 
     function runKeywordSearch(term) {
       state.filters.category = 'all';
