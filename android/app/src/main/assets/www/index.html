@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="description" content="Eduvia helps students discover scholarships, financial aid, tech discounts, transit passes, housing support, and wellness benefits in one clean platform." />
+  <title>Eduvia — Student Benefits Assistance Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ==================== SPLASH SCREEN ==================== -->
+  <div class="splash-screen" id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title" aria-describedby="splash-welcome">
+    <div class="splash-bg-orb splash-orb-1" aria-hidden="true"></div>
+    <div class="splash-bg-orb splash-orb-2" aria-hidden="true"></div>
+    <div class="splash-bg-orb splash-orb-3" aria-hidden="true"></div>
+
+    <div class="splash-content">
+      <div class="splash-logo-wrap" aria-hidden="true">
+        <div class="splash-logo-ring"></div>
+        <div class="splash-logo-mark">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+      </div>
+
+      <span class="splash-eyebrow">Student Benefits Platform</span>
+      <h1 id="splash-title" class="splash-brand">Eduvia</h1>
+      <p class="splash-tagline">Your smarter path to every student benefit.</p>
+      <p id="splash-welcome" class="splash-welcome">
+        Welcome! Discover scholarships, software credits, transit passes, and campus support tailored to your student profile.
+      </p>
+
+      <div class="splash-pills" aria-hidden="true">
+        <span class="splash-pill">Scholarships &amp; Aid</span>
+        <span class="splash-pill">Tech &amp; Cloud Perks</span>
+        <span class="splash-pill">Transit &amp; Wellness</span>
+      </div>
+
+      <div class="splash-actions">
+        <button type="button" class="splash-cta" id="splash-start-btn">
+          Get Started
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </button>
+        <div class="splash-loader" aria-hidden="true">
+          <div class="splash-loader-bar" id="splash-loader-bar"></div>
+        </div>
+        <span class="splash-hint" id="splash-hint">Preparing your personalized hub&hellip;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop / Tablet Top Header -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a href="#home" class="brand" data-nav="home" aria-label="Eduvia Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </span>
+        <span class="brand-name">Eduvia</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <button class="nav-link active" data-nav="home" type="button">Home</button>
+        <button class="nav-link" data-nav="dashboard" type="button">Dashboard</button>
+        <button class="nav-link" data-nav="discover" type="button">Student Benefits</button>
+        <button class="nav-link" data-nav="eligibility" type="button">Eligibility</button>
+        <button class="nav-link" data-nav="guides" type="button">Documents</button>
+        <button class="nav-link" data-nav="activities" type="button">Activities</button>
+        <button class="nav-link" data-nav="saved" type="button">Saved</button>
+        <button class="nav-link" data-nav="tracker" type="button">
+          Progress
+          <span class="nav-badge" id="nav-tracker-count" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn notif-btn" id="open-notifications-btn" type="button" aria-label="Open Notifications" title="Notifications">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span class="notif-badge" id="notif-badge" hidden>0</span>
+        </button>
+        <button class="icon-btn" id="open-assistant-header" type="button" aria-label="Open Eduvia Assistant" title="Eduvia Assistant">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <path d="M8 10h.01M12 10h.01M16 10h.01" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Switch theme">
+          <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+        <button class="btn btn-secondary btn-sm header-auth-btn" type="button" data-nav="login" id="header-login-btn">Sign In</button>
+        <button class="btn btn-primary btn-sm header-auth-btn" type="button" data-nav="register" id="header-register-btn">Register</button>
+        <button class="btn btn-secondary btn-sm header-auth-btn" type="button" id="header-logout-btn" hidden>Sign Out</button>
+        <button class="profile-btn" id="open-profile-btn" type="button" aria-label="Student profile and verification">
+          <span class="avatar-chip" id="header-avatar">MS</span>
+          <span class="profile-btn-text" id="header-profile-label">Maya S.</span>
+        </button>
+        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu-panel">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Slide-Down Menu -->
+    <div class="mobile-menu-panel" id="mobile-menu-panel" hidden>
+      <div class="container mobile-menu-grid">
+        <button class="mobile-menu-link" data-nav="home" type="button">Home</button>
+        <button class="mobile-menu-link" data-nav="dashboard" type="button">Dashboard</button>
+        <button class="mobile-menu-link" data-nav="discover" type="button">Student Benefits</button>
+        <button class="mobile-menu-link" data-nav="eligibility" type="button">Eligibility</button>
+        <button class="mobile-menu-link" data-nav="guides" type="button">Documents</button>
+        <button class="mobile-menu-link" data-nav="activities" type="button">Activities</button>
+        <button class="mobile-menu-link" data-nav="saved" type="button">Saved Items</button>
+        <button class="mobile-menu-link" data-nav="tracker" type="button">Progress</button>
+      </div>
+      <div class="container mobile-menu-auth">
+        <button class="btn btn-secondary btn-sm" type="button" data-nav="login" id="mob-login-btn">Sign In</button>
+        <button class="btn btn-primary btn-sm" type="button" data-nav="register" id="mob-register-btn">Register</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="mob-logout-btn" hidden>Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view active" aria-labelledby="home-heading">
+      <div class="container home-wrap">
+        <div class="home-header">
+          <div>
+            <span class="eyebrow-tag" id="home-term-tag">2026–2027 Student Hub</span>
+            <h1 id="home-heading" class="home-title">Welcome back, <span id="home-first-name">Maya</span></h1>
+            <p class="home-subtitle">Choose where you'd like to start. Everything for your student benefits is one tap away.</p>
+          </div>
+          <div class="home-status-pill" id="home-profile-pill">
+            <span class="status-dot" id="home-auth-dot" aria-hidden="true"></span>
+            <span id="home-profile-summary">Undergraduate &middot; Full-time</span>
+            <button type="button" class="text-link home-register-link" id="home-auth-action" data-nav="login">Sign In</button>
+          </div>
+        </div>
+
+        <!-- Quick Keyword Search -->
+        <form class="home-search-bar" id="home-search-form" role="search" aria-label="Search student benefits">
+          <div class="search-field">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="home-search-input"
+              class="search-input"
+              placeholder="Find benefits by keyword (e.g. scholarship, laptop, transit, tutoring)..."
+              aria-label="Search student benefits by keyword"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        </form>
+        <div class="keyword-chips" aria-label="Popular search keywords">
+          <span class="keyword-label">Popular:</span>
+          <button type="button" class="chip-sm" data-keyword="scholarship">Scholarship</button>
+          <button type="button" class="chip-sm" data-keyword="laptop">Laptop</button>
+          <button type="button" class="chip-sm" data-keyword="transit">Transit</button>
+          <button type="button" class="chip-sm" data-keyword="tutoring">Tutoring</button>
+          <button type="button" class="chip-sm" data-keyword="meal">Meal Aid</button>
+          <button type="button" class="chip-sm" data-keyword="emergency">Emergency</button>
+        </div>
+
+        <!-- Simple 5-Card Navigation Grid -->
+        <div class="home-nav-grid" role="navigation" aria-label="Main sections">
+          <button type="button" class="home-nav-card" data-nav="discover">
+            <span class="home-card-icon cat-scholarships" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Student Benefits</span>
+              <span class="home-card-desc">Browse scholarships, tech perks, transit, housing, and wellness aid.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-indigo" id="home-stat-benefits">15 available</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card" data-nav="eligibility">
+            <span class="home-card-icon cat-tech" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Eligibility</span>
+              <span class="home-card-desc">Check what you qualify for with a quick guided match wizard.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-emerald" id="home-stat-matches">0 high matches</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card" data-nav="guides">
+            <span class="home-card-icon cat-housing" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6M8 13h8M8 17h6" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Documents</span>
+              <span class="home-card-desc">Keep your student ID, email, and verification checklist ready.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-amber" id="home-stat-docs">2/6 ready</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card" data-nav="activities">
+            <span class="home-card-icon cat-health" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Activities</span>
+              <span class="home-card-desc">Review recent saves, checklist updates, and upcoming reminders.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-rose" id="home-stat-activities">0 recent</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card home-nav-card-wide" data-nav="tracker">
+            <span class="home-card-icon cat-transit" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <path d="m7 14 4-4 4 3 5-6" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Progress</span>
+              <span class="home-card-desc">Track saved benefits from draft to approved and monitor your total estimated savings.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-emerald" id="home-stat-progress">0 tracked</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Simple Overall Progress Snapshot -->
+        <div class="home-overview-bar">
+          <div class="overview-info">
+            <h3>Your Readiness Progress</h3>
+            <p id="home-progress-text">Complete your document vault and submit saved applications to unlock more benefits.</p>
+          </div>
+          <div class="overview-meter-wrap">
+            <div class="overview-meter-top">
+              <span>Overall Readiness</span>
+              <strong id="home-readiness-pct">0%</strong>
+            </div>
+            <div class="overview-meter" aria-hidden="true">
+              <div class="overview-meter-fill" id="home-readiness-fill"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-nav="dashboard">Open Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: STUDENT DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view" aria-labelledby="dashboard-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header row-between">
+          <div>
+            <span class="eyebrow-tag">Student Overview</span>
+            <h2 id="dashboard-heading">Student Dashboard</h2>
+            <p>Your available benefits, personalized savings, application status, and important updates in one place.</p>
+          </div>
+          <div class="dash-head-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-nav="eligibility">Update Eligibility</button>
+            <button type="button" class="btn btn-primary btn-sm" data-nav="discover">Browse All Benefits</button>
+          </div>
+        </div>
+
+        <div class="dash-category-bar" id="dash-category-pills" aria-label="Filter benefits by type">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- KPI Row -->
+        <div class="dash-kpi-grid" id="dash-kpi-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Main Two-Column Dashboard -->
+        <div class="dash-grid">
+          <!-- Available Benefits Column -->
+          <div class="dash-panel">
+            <div class="dash-panel-head">
+              <div>
+                <h3>Available Benefits for You</h3>
+                <p>Top matched programs ready to save or claim</p>
+              </div>
+              <button type="button" class="text-link" data-nav="discover">View all &rarr;</button>
+            </div>
+            <div class="dash-benefit-list" id="dash-benefit-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: Important Updates + Progress Breakdown -->
+          <div class="dash-side">
+            <div class="dash-panel">
+              <div class="dash-panel-head">
+                <div>
+                  <h3>Important Updates</h3>
+                  <p id="dash-updates-sub">Deadlines, renewals &amp; announcements</p>
+                </div>
+                <button type="button" class="text-link" id="dash-reset-updates" hidden>Restore all</button>
+              </div>
+              <div class="dash-updates-list" id="dash-updates-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="dash-panel">
+              <div class="dash-panel-head">
+                <div>
+                  <h3>Saved Bookmarks</h3>
+                  <p id="dash-bookmarks-sub">Useful benefits &amp; saved updates</p>
+                </div>
+                <button type="button" class="text-link" data-nav="saved" id="dash-view-saved-btn">View all &rarr;</button>
+              </div>
+              <div class="dash-bookmarks-list" id="dash-bookmarks-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="dash-panel">
+              <div class="dash-panel-head">
+                <div>
+                  <h3>Application Snapshot</h3>
+                  <p>Live status across your tracked benefits</p>
+                </div>
+                <button type="button" class="text-link" data-nav="tracker">Manage &rarr;</button>
+              </div>
+              <div class="dash-status-bars" id="dash-status-bars">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DISCOVER ==================== -->
+    <section id="view-discover" class="view" aria-labelledby="discover-heading" hidden>
+      <!-- Hero & Key Stats -->
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="hero-eyebrow">
+              <span class="status-dot" aria-hidden="true"></span>
+              Student Verification Active &middot; 2026–2027 Term
+            </span>
+            <h1 id="discover-heading" class="hero-title">
+              Claim every student benefit you qualify for.
+            </h1>
+            <p class="hero-subtitle">
+              One clean hub for scholarships, financial aid, software credits, transit passes, housing relief, and wellness support—matched to your profile.
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary" type="button" data-nav="eligibility">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+                Check My Eligibility
+              </button>
+              <button class="btn btn-secondary" type="button" id="hero-assistant-btn">
+                Ask Eduvia Assistant
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-summary-card" aria-label="Your personalized savings snapshot">
+            <div class="summary-card-top">
+              <div>
+                <p class="summary-label">Estimated Annual Value</p>
+                <p class="summary-value" id="stat-total-value">$0</p>
+              </div>
+              <span class="pill pill-emerald" id="stat-match-pill">0 high matches</span>
+            </div>
+            <div class="summary-metrics">
+              <div class="summary-metric">
+                <span class="metric-num" id="stat-available-count">0</span>
+                <span class="metric-label">Benefits</span>
+              </div>
+              <div class="summary-metric">
+                <span class="metric-num" id="stat-saved-count">0</span>
+                <span class="metric-label">Saved</span>
+              </div>
+              <div class="summary-metric">
+                <span class="metric-num" id="stat-closing-soon">0</span>
+                <span class="metric-label">Ending Soon</span>
+              </div>
+            </div>
+            <div class="summary-profile-strip">
+              <div class="strip-text">
+                <span id="summary-profile-line">Undergraduate &middot; Full-time</span>
+                <small id="summary-university-line">State University</small>
+              </div>
+              <button class="text-link" type="button" id="edit-profile-inline">Edit profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Benefit Pillars -->
+      <div class="container pillars-section" aria-labelledby="pillars-heading">
+        <div class="pillars-head">
+          <h2 id="pillars-heading">Core Student Benefit Areas</h2>
+          <p>Explore scholarships, financial assistance, and educational support programs curated for your studies.</p>
+        </div>
+        <div class="pillars-grid" id="benefits-pillars-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="container catalog-section">
+        <div class="toolbar">
+          <div class="search-field">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search scholarships, GitHub, transit, rent aid..."
+              aria-label="Search student benefits"
+            />
+            <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>&times;</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <label class="sr-only" for="sort-select">Sort benefits</label>
+            <select id="sort-select" class="select-input" aria-label="Sort benefits">
+              <option value="match">Sort: Best Match</option>
+              <option value="value">Sort: Highest Value</option>
+              <option value="deadline">Sort: Soonest Deadline</option>
+              <option value="alpha">Sort: A – Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="keyword-chips catalog-keywords" aria-label="Suggested keywords">
+          <span class="keyword-label">Try:</span>
+          <button type="button" class="chip-sm" data-keyword="scholarship">Scholarship</button>
+          <button type="button" class="chip-sm" data-keyword="free">Free</button>
+          <button type="button" class="chip-sm" data-keyword="grant">Grant</button>
+          <button type="button" class="chip-sm" data-keyword="tutoring">Tutoring</button>
+          <button type="button" class="chip-sm" data-keyword="rent">Rent Relief</button>
+          <button type="button" class="chip-sm" data-keyword="health">Health</button>
+        </div>
+
+        <!-- Category Chips -->
+        <div class="chip-scroller" role="tablist" aria-label="Filter by category" id="category-chips">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Quick Filter Pills -->
+        <div class="quick-filters" aria-label="Quick filters">
+          <button type="button" class="filter-pill" data-quick="high-match">High Match (80%+)</button>
+          <button type="button" class="filter-pill" data-quick="ending-soon">Ending Soon</button>
+          <button type="button" class="filter-pill" data-quick="international">International Eligible</button>
+          <button type="button" class="filter-pill" data-quick="instant">Instant Claim</button>
+          <button type="button" class="filter-pill" data-quick="saved">Saved Only</button>
+          <button type="button" class="filter-reset" id="reset-filters-btn" hidden>Clear filters</button>
+        </div>
+
+        <!-- Active Category Summary Banner -->
+        <div class="active-category-bar" id="active-category-bar" hidden>
+          <div>
+            <strong id="active-cat-title">Category</strong>
+            <span id="active-cat-desc">Filtered benefits by type</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="active-cat-reset">Show All Types</button>
+        </div>
+
+        <div class="results-meta">
+          <p id="results-count" class="results-count">Showing all benefits</p>
+        </div>
+
+        <!-- Benefit Cards Grid -->
+        <div class="benefits-grid" id="benefits-grid" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </div>
+          <h3>No matching benefits found</h3>
+          <p>Try broadening your search or clearing one of your active filters.</p>
+          <button type="button" class="btn btn-secondary" id="empty-reset-btn">Reset all filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ELIGIBILITY MATCH ==================== -->
+    <section id="view-eligibility" class="view" aria-labelledby="eligibility-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header">
+          <span class="eyebrow-tag">Smart Eligibility Wizard</span>
+          <h2 id="eligibility-heading">Find your best-fit benefits in under a minute</h2>
+          <p>Update a few quick details below. We'll instantly recalculate your match score, estimated savings, and prioritized checklist.</p>
+        </div>
+
+        <div class="wizard-card">
+          <div class="wizard-progress" aria-hidden="true">
+            <div class="wizard-progress-bar" id="wizard-progress-bar"></div>
+          </div>
+
+          <div class="wizard-steps-indicator" id="wizard-steps-indicator">
+            <span class="w-step active" data-wstep="1">1. Study Level</span>
+            <span class="w-step" data-wstep="2">2. Enrollment</span>
+            <span class="w-step" data-wstep="3">3. Needs &amp; Goals</span>
+            <span class="w-step" data-wstep="4">4. Your Matches</span>
+          </div>
+
+          <form id="eligibility-form" novalidate>
+            <!-- Step 1 -->
+            <div class="wizard-panel active" data-panel="1">
+              <h3>What is your current academic level?</h3>
+              <p class="panel-hint">Different scholarships, stipends, and exam vouchers target specific degree tracks.</p>
+              <div class="option-grid">
+                <label class="option-card">
+                  <input type="radio" name="degree" value="undergraduate" checked />
+                  <span class="option-title">Undergraduate</span>
+                  <span class="option-desc">Associate or Bachelor's program</span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="degree" value="graduate" />
+                  <span class="option-title">Graduate / Master's</span>
+                  <span class="option-desc">M.S., M.A., MBA, or professional</span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="degree" value="phd" />
+                  <span class="option-title">Doctoral / Ph.D.</span>
+                  <span class="option-desc">Research &amp; fellowship tracks</span>
+                </label>
+                <label class="option-card">
+                  <input type="radio" name="degree" value="highschool" />
+                  <span class="option-title">Incoming / Pre-College</span>
+                  <span class="option-desc">Accepted for upcoming term</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="wizard-panel" data-panel="2">
+              <h3>Tell us about your enrollment &amp; residency</h3>
+              <p class="panel-hint">We use this strictly in your browser to highlight programs you can actually claim.</p>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="wiz-enrollment">Enrollment Status</label>
+                  <select id="wiz-enrollment" class="form-control">
+                    <option value="full-time">Full-time student</option>
+                    <option value="part-time">Part-time student</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wiz-residency">Student Status</label>
+                  <select id="wiz-residency" class="form-control">
+                    <option value="domestic">Domestic / Citizen</option>
+                    <option value="international">International Student (F-1 / J-1 / Visa)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wiz-campus">Living Situation</label>
+                  <select id="wiz-campus" class="form-control">
+                    <option value="off-campus">Off-campus / Commuter</option>
+                    <option value="on-campus">On-campus Residence Hall</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wiz-gpa">Current GPA / Academic Standing</label>
+                  <select id="wiz-gpa" class="form-control">
+                    <option value="3.7">3.7+ (High Honors)</option>
+                    <option value="3.3">3.2 – 3.69 (Good Standing)</option>
+                    <option value="2.8">Below 3.2</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wiz-major">Field of Study / Major</label>
+                  <input type="text" id="wiz-major" class="form-control" placeholder="e.g. Computer Science, Nursing" />
+                </div>
+                <div class="form-group">
+                  <label for="wiz-income">Annual Household Income (Optional)</label>
+                  <select id="wiz-income" class="form-control">
+                    <option value="unspecified">Prefer not to say</option>
+                    <option value="low">Under $35,000</option>
+                    <option value="mid">$35,000 – $75,000</option>
+                    <option value="high">Above $75,000</option>
+                  </select>
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="wiz-financial-need" />
+                <span>I'm interested in need-based financial aid or income-qualified grants</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="wiz-first-gen" />
+                <span>I am a first-generation college student</span>
+              </label>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="wizard-panel" data-panel="3">
+              <h3>Which benefit categories matter most to you?</h3>
+              <p class="panel-hint">Select all that apply to boost those benefits in your personalized ranking.</p>
+              <div class="option-grid option-grid-3">
+                <label class="option-card">
+                  <input type="checkbox" name="priorities" value="scholarships" checked />
+                  <span class="option-title">Scholarships &amp; Aid</span>
+                  <span class="option-desc">Merit &amp; need-based grants</span>
+                </label>
+                <label class="option-card">
+                  <input type="checkbox" name="priorities" value="tech" checked />
+                  <span class="option-title">Tech &amp; Software</span>
+                  <span class="option-desc">Cloud, dev tools &amp; devices</span>
+                </label>
+                <label class="option-card">
+                  <input type="checkbox" name="priorities" value="transit" />
+                  <span class="option-title">Transit &amp; Mobility</span>
+                  <span class="option-desc">Metro, rail &amp; bike passes</span>
+                </label>
+                <label class="option-card">
+                  <input type="checkbox" name="priorities" value="housing" />
+                  <span class="option-title">Food &amp; Housing</span>
+                  <span class="option-desc">Meal plans &amp; rent relief</span>
+                </label>
+                <label class="option-card">
+                  <input type="checkbox" name="priorities" value="health" />
+                  <span class="option-title">Health &amp; Wellness</span>
+                  <span class="option-desc">Therapy, dental &amp; gym</span>
+                </label>
+                <label class="option-card">
+                  <input type="checkbox" name="priorities" value="career" />
+                  <span class="option-title">Career &amp; Learning</span>
+                  <span class="option-desc">Certs, travel &amp; research</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Step 4: Results -->
+            <div class="wizard-panel" data-panel="4">
+              <div class="wizard-results-head">
+                <div>
+                  <h3>Your Personalized Benefit Plan</h3>
+                  <p class="panel-hint" id="wizard-results-summary">Based on your profile, here are your strongest matches.</p>
+                </div>
+                <div class="wizard-total-badge">
+                  <span>Potential Value</span>
+                  <strong id="wizard-results-value">$0</strong>
+                </div>
+              </div>
+              <div id="wizard-summary-metrics" class="wiz-summary-strip"></div>
+              <div id="wizard-results-list" class="wizard-results-list"></div>
+            </div>
+
+            <div class="wizard-footer">
+              <button type="button" class="btn btn-secondary" id="wiz-prev-btn" hidden>Back</button>
+              <div class="wizard-footer-right">
+                <button type="button" class="btn btn-secondary" id="wiz-save-top-btn" hidden>Save Top Matches</button>
+                <button type="button" class="btn btn-primary" id="wiz-next-btn">Continue</button>
+                <button type="button" class="btn btn-primary" id="wiz-finish-btn" hidden>Explore All Matches</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MY TRACKER ==================== -->
+    <section id="view-tracker" class="view" aria-labelledby="tracker-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header row-between">
+          <div>
+            <span class="eyebrow-tag">Learning &amp; Applications</span>
+            <h2 id="tracker-heading">Progress Tracking</h2>
+            <p>Monitor your completed activities, learning progress, document readiness, and benefit applications in one view.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="tracker-browse-btn" data-nav="discover">+ Add More Benefits</button>
+        </div>
+
+        <!-- Learning Progress & Completed Activities -->
+        <div class="learning-progress-panel" id="learning-progress-panel">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="tracker-section-head">
+          <h3>Benefit Application Pipeline</h3>
+        </div>
+
+        <div class="tracker-stats-grid" id="tracker-stats-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="tracker-tabs" role="tablist" aria-label="Filter tracker by status">
+          <button type="button" class="tracker-tab active" data-tstatus="all">All Tracked</button>
+          <button type="button" class="tracker-tab" data-tstatus="saved">Saved</button>
+          <button type="button" class="tracker-tab" data-tstatus="in-progress">In Progress</button>
+          <button type="button" class="tracker-tab" data-tstatus="submitted">Submitted</button>
+          <button type="button" class="tracker-tab" data-tstatus="approved">Approved</button>
+        </div>
+
+        <div id="tracker-list" class="tracker-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="empty-state" id="tracker-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <h3>Nothing here yet</h3>
+          <p>Bookmark benefits from the Discover tab to track checklists and deadlines in one place.</p>
+          <button type="button" class="btn btn-primary" data-nav="discover">Browse Student Benefits</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: GUIDES ==================== -->
+    <section id="view-guides" class="view" aria-labelledby="guides-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header">
+          <span class="eyebrow-tag">Required Documents</span>
+          <h2 id="guides-heading">Required Documents &amp; Guides</h2>
+          <p>Review every document name, description, and accepted format so you can prepare once and apply faster to every benefit.</p>
+        </div>
+
+        <div class="guides-grid">
+          <article class="guide-card">
+            <div class="guide-card-head">
+              <h3>Document Checklist</h3>
+              <span class="pill pill-indigo" id="doc-vault-progress">0/8 ready</span>
+            </div>
+            <p class="guide-card-desc">Check off documents you already have ready on your phone or laptop. Use the filters below to spot missing items.</p>
+            <div class="doc-progress-wrap">
+              <div class="overview-meter-top">
+                <span id="doc-progress-label">0 of 8 documents prepared</span>
+                <strong id="doc-progress-pct">0%</strong>
+              </div>
+              <div class="overview-meter" aria-hidden="true">
+                <div class="overview-meter-fill" id="doc-progress-fill"></div>
+              </div>
+            </div>
+            <div class="doc-toolbar">
+              <div class="tracker-tabs doc-filter-tabs" role="tablist" aria-label="Filter documents">
+                <button type="button" class="tracker-tab active" data-dfilter="all">All Documents</button>
+                <button type="button" class="tracker-tab" data-dfilter="ready">Ready</button>
+                <button type="button" class="tracker-tab" data-dfilter="missing">Needed</button>
+              </div>
+              <div class="doc-bulk-actions">
+                <button type="button" class="text-link" id="doc-mark-core-btn">Mark core ready</button>
+                <button type="button" class="text-link danger-link" id="doc-reset-btn">Reset</button>
+              </div>
+            </div>
+            <div id="doc-vault-list" class="checklist-group">
+              <!-- Populated by JS -->
+            </div>
+          </article>
+
+          <div class="guides-side">
+            <article class="guide-tip-card">
+              <h3>Step-by-Step Application Guidance</h3>
+              <p class="guide-card-desc">Choose any student benefit below to open its interactive step-by-step application walkthrough.</p>
+              <div class="guide-picker-row">
+                <label class="sr-only" for="guide-benefit-select">Select a benefit for application guidance</label>
+                <select id="guide-benefit-select" class="form-control"></select>
+                <button type="button" class="btn btn-primary btn-sm" id="guide-open-btn">Open Guide</button>
+              </div>
+            </article>
+
+            <article class="guide-tip-card">
+              <h3>Fast-Track Verification Tips</h3>
+              <ul class="clean-list">
+                <li><strong>Use your `.edu` email first:</strong> Most software packs and transit portals approve instantly via academic domain.</li>
+                <li><strong>Combine stackable benefits:</strong> You can hold a campus meal subsidy, a transit pass, and software credits simultaneously.</li>
+                <li><strong>Save PDF copies early:</strong> Keep your enrollment letter and unofficial transcript under 2 MB for upload forms.</li>
+                <li><strong>Apply before peak weeks:</strong> Grant committees often review rolling applications in order of submission.</li>
+              </ul>
+            </article>
+
+            <article class="guide-tip-card">
+              <h3>Frequently Asked Questions</h3>
+              <div class="faq-list">
+                <details class="faq-item">
+                  <summary>Does Eduvia share my profile data?</summary>
+                  <p>No. In this workspace, your profile, saved benefits, and checklists stay saved locally in your browser via `localStorage`.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>Can international students apply for aid?</summary>
+                  <p>Yes! Use the <strong>International Eligible</strong> quick filter on Discover to immediately see scholarships, tech packs, transit, and wellness programs open to visa holders.</p>
+                </details>
+                <details class="faq-item">
+                  <summary>How are match scores calculated?</summary>
+                  <p>Match scores combine your degree level, enrollment type, residency status, GPA range, financial-need preference, and selected priority categories.</p>
+                </details>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== VIEW: STUDENT LOGIN ==================== -->
+    <section id="view-login" class="view" aria-labelledby="login-heading" hidden>
+      <div class="container section-pad">
+        <div class="login-layout">
+          <div class="register-intro">
+            <span class="eyebrow-tag">Student Access</span>
+            <h2 id="login-heading">Sign in to Eduvia</h2>
+            <p class="register-lead">Access your personalized benefit matches, saved document checklists, activity log, and application progress securely.</p>
+
+            <ul class="register-perks">
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Salted PBKDF2-SHA256 hashing</strong> via Web Crypto API — plaintext passwords are never saved</span>
+              </li>
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Auto-expiring session tokens</strong> with optional 24-hour remembered sign-in</span>
+              </li>
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Brute-force protection</strong> temporarily pauses sign-in after 5 failed attempts</span>
+              </li>
+            </ul>
+
+            <p class="auth-disclaimer">
+              Note: This static frontend demo stores salted hashes locally in your browser. For production deployments, always verify credentials on a server-side backend over HTTPS.
+            </p>
+          </div>
+
+          <div class="register-card">
+            <form id="login-form" novalidate>
+              <div class="form-section-title">Student Credentials</div>
+
+              <div class="auth-alert" id="login-alert" role="alert" hidden></div>
+
+              <div class="form-group">
+                <label for="login-email">Academic Email <span class="req">*</span></label>
+                <input type="email" id="login-email" class="form-control" placeholder="name@university.edu" autocomplete="email" required />
+                <span class="field-error" id="err-login-email" role="alert"></span>
+              </div>
+
+              <div class="form-group reg-gap-top">
+                <label for="login-password">Password <span class="req">*</span></label>
+                <div class="password-wrap">
+                  <input type="password" id="login-password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required />
+                  <button type="button" class="pw-toggle" id="login-pw-toggle" aria-label="Show password">Show</button>
+                </div>
+                <span class="field-error" id="err-login-password" role="alert"></span>
+              </div>
+
+              <label class="checkbox-row reg-terms">
+                <input type="checkbox" id="login-remember" />
+                <span>Keep me signed in on this device (24 hours)</span>
+              </label>
+
+              <div class="register-actions">
+                <button type="button" class="btn btn-secondary" data-nav="home">Back to Home</button>
+                <button type="submit" class="btn btn-primary" id="login-submit-btn">Sign In</button>
+              </div>
+
+              <p class="auth-switch">
+                New to Eduvia?
+                <button type="button" class="text-link" data-nav="register">Create a student account</button>
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: STUDENT REGISTRATION ==================== -->
+    <section id="view-register" class="view" aria-labelledby="register-heading" hidden>
+      <div class="container section-pad">
+        <div class="register-layout">
+          <div class="register-intro">
+            <span class="eyebrow-tag">Create Student Account</span>
+            <h2 id="register-heading">Student Registration</h2>
+            <p class="register-lead">Create your Eduvia account with your academic email and basic details to unlock personalized benefit matching and progress tracking.</p>
+
+            <ul class="register-perks">
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Personalized match scores</strong> across scholarships, tech, transit, and campus aid</span>
+              </li>
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Document Vault checklist</strong> so you can verify once and apply faster</span>
+              </li>
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Private local demo storage</strong> — passwords are never stored in plain text</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="register-card">
+            <form id="register-form" novalidate>
+              <div class="form-section-title">Account Information</div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="reg-name">Full Name <span class="req">*</span></label>
+                  <input type="text" id="reg-name" class="form-control" placeholder="e.g. Priya Nair" autocomplete="name" required />
+                  <span class="field-error" id="err-reg-name" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="reg-email">Academic Email <span class="req">*</span></label>
+                  <input type="email" id="reg-email" class="form-control" placeholder="name@university.edu" autocomplete="email" required />
+                  <span class="field-error" id="err-reg-email" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-grid-2 reg-gap-top">
+                <div class="form-group">
+                  <label for="reg-password">Password <span class="req">*</span></label>
+                  <div class="password-wrap">
+                    <input type="password" id="reg-password" class="form-control" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required />
+                    <button type="button" class="pw-toggle" id="reg-pw-toggle" aria-label="Show password">Show</button>
+                  </div>
+                  <div class="strength-wrap" aria-live="polite">
+                    <div class="strength-bar"><span id="reg-strength-fill"></span></div>
+                    <span class="strength-label" id="reg-strength-label">Min 8 characters</span>
+                  </div>
+                  <span class="field-error" id="err-reg-password" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="reg-confirm">Confirm Password <span class="req">*</span></label>
+                  <input type="password" id="reg-confirm" class="form-control" placeholder="Re-enter password" autocomplete="new-password" required />
+                  <span class="field-error" id="err-reg-confirm" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-section-title reg-section-gap">Basic Student Details</div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="reg-university">University / College <span class="req">*</span></label>
+                  <input type="text" id="reg-university" class="form-control" placeholder="e.g. State University" required />
+                  <span class="field-error" id="err-reg-university" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="reg-student-id">Student ID Number</label>
+                  <input type="text" id="reg-student-id" class="form-control" placeholder="e.g. STU-2026-1042" />
+                </div>
+                <div class="form-group">
+                  <label for="reg-degree">Academic Level</label>
+                  <select id="reg-degree" class="form-control">
+                    <option value="undergraduate">Undergraduate</option>
+                    <option value="graduate">Graduate / Master's</option>
+                    <option value="phd">Doctoral / Ph.D.</option>
+                    <option value="highschool">Incoming / Pre-College</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-enrollment">Enrollment Status</label>
+                  <select id="reg-enrollment" class="form-control">
+                    <option value="full-time">Full-time</option>
+                    <option value="part-time">Part-time</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-residency">Student Status</label>
+                  <select id="reg-residency" class="form-control">
+                    <option value="domestic">Domestic / Citizen</option>
+                    <option value="international">International Student</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-phone">Phone Number</label>
+                  <input type="tel" id="reg-phone" class="form-control" placeholder="+1 (555) 000-0000" autocomplete="tel" />
+                </div>
+              </div>
+
+              <label class="checkbox-row reg-terms">
+                <input type="checkbox" id="reg-terms" required />
+                <span>I confirm I am a current or incoming student and agree to Eduvia's terms of use.</span>
+              </label>
+              <span class="field-error" id="err-reg-terms" role="alert"></span>
+
+              <div class="register-actions">
+                <button type="button" class="btn btn-secondary" data-nav="home">Back to Home</button>
+                <button type="submit" class="btn btn-primary">Create Student Account</button>
+              </div>
+
+              <p class="auth-switch">
+                Already have an account?
+                <button type="button" class="text-link" data-nav="login">Sign in</button>
+              </p>
+            </form>
+
+            <div class="register-success" id="register-success" hidden>
+              <div class="success-icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </div>
+              <h3>Registration Complete!</h3>
+              <p id="register-success-msg">Your student profile is ready and your benefit matches have been updated.</p>
+              <div class="register-success-actions">
+                <button type="button" class="btn btn-secondary" data-nav="home">Go to Home</button>
+                <button type="button" class="btn btn-primary" data-nav="discover">Explore Student Benefits</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SAVED ITEMS ==================== -->
+    <section id="view-saved" class="view" aria-labelledby="saved-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header row-between">
+          <div>
+            <span class="eyebrow-tag">Bookmarks</span>
+            <h2 id="saved-heading">Saved Items</h2>
+            <p>Quickly access all your bookmarked student benefits and important updates in one organized place.</p>
+          </div>
+          <div class="dash-head-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="saved-clear-all-btn" hidden>Clear All</button>
+            <button type="button" class="btn btn-primary btn-sm" data-nav="discover">+ Browse Benefits</button>
+          </div>
+        </div>
+
+        <div class="tracker-stats-grid" id="saved-stats-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="tracker-tabs" role="tablist" aria-label="Filter saved items">
+          <button type="button" class="tracker-tab active" data-sfilter="all">All Saved</button>
+          <button type="button" class="tracker-tab" data-sfilter="benefit">Benefits</button>
+          <button type="button" class="tracker-tab" data-sfilter="update">Updates &amp; Info</button>
+        </div>
+
+        <div id="saved-items-grid" class="saved-items-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="empty-state" id="saved-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <h3>No saved items yet</h3>
+          <p>Tap the bookmark icon on any benefit or important update to save it here for quick access.</p>
+          <div class="register-success-actions">
+            <button type="button" class="btn btn-secondary" data-nav="dashboard">View Updates</button>
+            <button type="button" class="btn btn-primary" data-nav="discover">Browse Benefits</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ACTIVITIES ==================== -->
+    <section id="view-activities" class="view" aria-labelledby="activities-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header row-between">
+          <div>
+            <span class="eyebrow-tag">Learn &amp; Engage</span>
+            <h2 id="activities-heading">Activities &amp; Awareness Quiz</h2>
+            <p>Test your student benefits knowledge with a quick interactive quiz and review your recent Eduvia timeline.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-nav="discover">Browse Benefits</button>
+        </div>
+
+        <!-- Interactive Learning Activity: Student Benefits Awareness Quiz -->
+        <article class="quiz-card" id="quiz-card" aria-labelledby="quiz-heading">
+          <div class="quiz-head">
+            <div>
+              <span class="pill pill-indigo">Interactive Learning Activity</span>
+              <h3 id="quiz-heading">Student Benefits Awareness Quiz</h3>
+              <p class="quiz-sub">8 quick multiple-choice questions to help you discover more aid, avoid missed deadlines, and prepare smarter.</p>
+            </div>
+            <div class="quiz-score-box">
+              <span>Best Score</span>
+              <strong id="quiz-best-score">0/8</strong>
+            </div>
+          </div>
+
+          <p class="quiz-instructions">
+            <strong>Instructions:</strong> Read each question below, select one answer option (A–D) to see instant feedback and a helpful tip, then tap <strong>Next Question</strong> to continue.
+          </p>
+
+          <div class="quiz-progress-bar" aria-hidden="true">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+
+          <div id="quiz-body" class="quiz-body">
+            <!-- Populated by JS -->
+          </div>
+        </article>
+
+        <div class="activities-subhead">
+          <h3>Your Recent Activity</h3>
+        </div>
+
+        <div class="tracker-tabs" role="tablist" aria-label="Filter activities">
+          <button type="button" class="tracker-tab active" data-afilter="all">All</button>
+          <button type="button" class="tracker-tab" data-afilter="benefit">Benefits</button>
+          <button type="button" class="tracker-tab" data-afilter="document">Documents</button>
+          <button type="button" class="tracker-tab" data-afilter="profile">Profile</button>
+        </div>
+
+        <div id="activities-list" class="activities-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="empty-state" id="activities-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <h3>No activities yet</h3>
+          <p>Start saving benefits or checking off documents to see your activity log here.</p>
+          <button type="button" class="btn btn-primary" data-nav="discover">Explore Student Benefits</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav mobile-nav-5" aria-label="Mobile navigation">
+    <button class="mobile-nav-btn active" data-nav="home" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5 9.5V20h14V9.5" />
+      </svg>
+      <span>Home</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="discover" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+      </svg>
+      <span>Benefits</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="guides" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6" />
+      </svg>
+      <span>Docs</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="activities" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+      </svg>
+      <span>Activity</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="tracker" type="button">
+      <span class="mobile-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18" />
+          <path d="m7 14 4-4 4 3 5-6" />
+        </svg>
+        <span class="mobile-badge" id="mobile-tracker-count" hidden>0</span>
+      </span>
+      <span>Progress</span>
+    </button>
+  </nav>
+
+  <!-- ==================== DRAWER: BENEFIT DETAIL ==================== -->
+  <div class="overlay" id="detail-overlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-header">
+        <div class="drawer-head-left">
+          <span class="category-badge" id="drawer-category">Category</span>
+          <span class="match-chip" id="drawer-match">92% Match</span>
+        </div>
+        <button type="button" class="icon-btn" id="drawer-close" aria-label="Close benefit details">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawer-body">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-secondary" id="drawer-save-btn">Save Benefit</button>
+        <a href="#" class="btn btn-primary" id="drawer-apply-btn" target="_blank" rel="noopener noreferrer">
+          Start Application
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== DRAWER: EDUVIA ASSISTANT ==================== -->
+  <div class="overlay" id="assistant-overlay" hidden>
+    <aside class="drawer drawer-narrow" role="dialog" aria-modal="true" aria-labelledby="assistant-title">
+      <div class="drawer-header">
+        <div>
+          <h3 id="assistant-title" class="drawer-title-sm">Eduvia Assistant</h3>
+          <p class="drawer-sub-sm">Instant guidance on benefits &amp; eligibility</p>
+        </div>
+        <button type="button" class="icon-btn" id="assistant-close" aria-label="Close assistant">&times;</button>
+      </div>
+      <div class="chat-messages" id="chat-messages" aria-live="polite">
+        <!-- Populated by JS -->
+      </div>
+      <div class="chat-suggestions" id="chat-suggestions">
+        <button type="button" class="chip-sm" data-prompt="Best scholarships for me?">Best scholarships?</button>
+        <button type="button" class="chip-sm" data-prompt="Free software and tech perks">Free tech perks</button>
+        <button type="button" class="chip-sm" data-prompt="What deadlines are coming up soon?">Upcoming deadlines</button>
+        <button type="button" class="chip-sm" data-prompt="Benefits for international students">International aid</button>
+      </div>
+      <form class="chat-input-bar" id="chat-form">
+        <input type="text" id="chat-input" class="search-input" placeholder="Ask about aid, deadlines, documents..." aria-label="Ask Eduvia Assistant" autocomplete="off" />
+        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- ==================== MODAL: STUDENT PROFILE ==================== -->
+  <div class="overlay overlay-center" id="profile-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <div class="drawer-header">
+        <div>
+          <h3 id="profile-modal-title" class="drawer-title-sm">Student Profile</h3>
+          <p class="drawer-sub-sm">Personalize your matches and annual savings</p>
+        </div>
+        <button type="button" class="icon-btn" id="profile-close" aria-label="Close profile dialog">&times;</button>
+      </div>
+      <form id="profile-form" class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prof-name">Full Name</label>
+            <input type="text" id="prof-name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="prof-university">University / College</label>
+            <input type="text" id="prof-university" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="prof-email">Academic Email</label>
+            <input type="email" id="prof-email" class="form-control" placeholder="you@university.edu" />
+          </div>
+          <div class="form-group">
+            <label for="prof-degree">Academic Level</label>
+            <select id="prof-degree" class="form-control">
+              <option value="undergraduate">Undergraduate</option>
+              <option value="graduate">Graduate / Master's</option>
+              <option value="phd">Doctoral / Ph.D.</option>
+              <option value="highschool">Incoming / Pre-College</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-enrollment">Enrollment</label>
+            <select id="prof-enrollment" class="form-control">
+              <option value="full-time">Full-time</option>
+              <option value="part-time">Part-time</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-residency">Student Status</label>
+            <select id="prof-residency" class="form-control">
+              <option value="domestic">Domestic / Citizen</option>
+              <option value="international">International Student</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="text-link danger-link" id="reset-demo-btn">Reset Demo Data</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-secondary" id="profile-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: NOTIFICATIONS ==================== -->
+  <div class="overlay" id="notifications-overlay" hidden>
+    <aside class="drawer drawer-narrow" role="dialog" aria-modal="true" aria-labelledby="notifications-title">
+      <div class="drawer-header">
+        <div>
+          <h3 id="notifications-title" class="drawer-title-sm">Notifications</h3>
+          <p class="drawer-sub-sm" id="notifications-sub">Important updates, reminders &amp; new benefits</p>
+        </div>
+        <button type="button" class="icon-btn" id="notifications-close" aria-label="Close notifications">&times;</button>
+      </div>
+      <div class="notif-toolbar">
+        <div class="tracker-tabs notif-tabs" role="tablist" aria-label="Filter notifications">
+          <button type="button" class="tracker-tab active" data-nfilter="all">All</button>
+          <button type="button" class="tracker-tab" data-nfilter="unread">Unread</button>
+          <button type="button" class="tracker-tab" data-nfilter="reminder">Reminders</button>
+          <button type="button" class="tracker-tab" data-nfilter="new">New</button>
+        </div>
+        <button type="button" class="text-link" id="notif-mark-all-btn">Mark all read</button>
+      </div>
+      <div class="drawer-body notif-list" id="notifications-list" aria-live="polite">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">Eduvia</span>
+        <p>Empowering students to discover, qualify for, and claim every benefit available to them.</p>
+      </div>
+      <div class="footer-meta">
+        <span id="db-status-label">Connecting to Eduvia Database&hellip;</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
