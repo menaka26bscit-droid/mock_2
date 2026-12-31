@@ -750,8 +750,34 @@
       </div>
 
       <div class="drawer-section">
-        <h4>Overview</h4>
+        <h4>Purpose</h4>
         <p>${esc(b.summary)}</p>
+      </div>
+
+      <div class="drawer-section">
+        <h4>Eligibility Criteria</h4>
+        <ul class="eligibility-list">
+          ${(() => {
+            const p = state.profile;
+            const degreeLabels = { undergraduate: 'Undergraduate', graduate: 'Graduate', phd: 'Doctoral', highschool: 'Pre-College' };
+            const degreeMet = b.degrees.includes(p.degree);
+            const enrollMet = b.enrollments.includes(p.enrollment);
+            const gpaMet = b.minGpa <= 0 || Number(p.gpa) >= b.minGpa;
+            const resMet = p.residency !== 'international' || b.internationalEligible;
+            const rows = [
+              { label: 'Academic Level', val: b.degrees.map((d) => degreeLabels[d] || d).join(', '), met: degreeMet },
+              { label: 'Enrollment', val: b.enrollments.map((e) => e === 'full-time' ? 'Full-time' : 'Part-time').join(' or '), met: enrollMet },
+              { label: 'Minimum GPA', val: b.minGpa > 0 ? `${b.minGpa.toFixed(1)}+ GPA` : 'No minimum GPA', met: gpaMet },
+              { label: 'Residency Status', val: b.internationalEligible ? 'Domestic & International students' : 'Domestic students only', met: resMet },
+              { label: 'Financial Need', val: b.needBased ? 'Need-based documentation preferred' : 'Open regardless of income', met: true }
+            ];
+            return rows.map((r) => `
+              <li class="elig-row">
+                <span class="elig-badge ${r.met ? 'met' : 'check'}">${r.met ? 'Met' : 'Check'}</span>
+                <span class="elig-text"><strong>${esc(r.label)}:</strong> ${esc(r.val)}</span>
+              </li>`).join('');
+          })()}
+        </ul>
       </div>
 
       <div class="drawer-section">
@@ -771,10 +797,11 @@
       </div>
 
       <div class="drawer-section">
-        <h4>How to Claim</h4>
+        <h4>Application Procedures</h4>
         <ol class="steps-list">
           ${b.steps.map((s) => `<li>${esc(s)}</li>`).join('')}
         </ol>
+        <p class="proc-note">${b.instantClaim ? 'Processing: Usually approved instantly via academic email or campus SSO.' : 'Processing: Standard committee review — keep an eye on your deadline and checklist above.'}</p>
       </div>
 
       ${state.tracker[id] ? `
