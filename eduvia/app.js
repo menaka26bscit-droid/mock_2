@@ -96,6 +96,16 @@
     } catch {
       // Ignore storage quota errors in restricted browsing modes
     }
+    if (window.EduviaDB) {
+      window.EduviaDB.saveProgress('student_progress', {
+        profile: state.profile,
+        tracker: state.tracker,
+        docVault: state.docVault,
+        bookmarkedUpdates: state.bookmarkedUpdates,
+        readNotifications: state.readNotifications,
+        quizBest: state.quizBest
+      });
+    }
   }
 
   function esc(str) {
@@ -244,14 +254,17 @@
 
   function logActivity(type, title, detail) {
     const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    state.activities.unshift({
-      id: 'act-' + Date.now(),
+    const entry = {
+      id: 'act-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       type,
       title,
       detail,
-      time: `Today, ${time}`
-    });
+      time: `Today, ${time}`,
+      createdAt: new Date().toISOString()
+    };
+    state.activities.unshift(entry);
     if (state.activities.length > 30) state.activities.length = 30;
+    if (window.EduviaDB) window.EduviaDB.addActivity(entry);
     saveState();
   }
 
@@ -1881,6 +1894,7 @@
     });
     document.getElementById('reset-demo-btn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
+      if (window.EduviaDB) window.EduviaDB.clearAll();
       state = structuredClone(DEFAULT_STATE);
       applyTheme(state.theme);
       renderSummary();
@@ -2093,6 +2107,9 @@
 
   function saveAccounts(accounts) {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    if (window.EduviaDB) {
+      Object.values(accounts).forEach((acc) => window.EduviaDB.saveAccount(acc));
+    }
   }
 
   function getActiveSession() {
@@ -2576,6 +2593,17 @@
             if (quizScore > (state.quizBest || 0)) {
               state.quizBest = quizScore;
             }
+            if (window.EduviaDB) {
+              window.EduviaDB.saveResult({
+                id: 'res-' + Date.now(),
+                type: 'awareness_quiz',
+                score: quizScore,
+                total: QUIZ.length,
+                percentage: Math.round((quizScore / QUIZ.length) * 100),
+                answers: quizHistory,
+                completedAt: new Date().toISOString()
+              });
+            }
             logActivity('profile', `Completed Awareness Quiz (${quizScore}/${QUIZ.length})`, 'Student benefits & educational awareness activity');
             saveState();
             renderActivities();
@@ -2751,6 +2779,47 @@
     });
   }
 
+  async function hydrateFromDB() {
+    const label = document.getElementById('db-status-label');
+    if (!window.EduviaDB) return;
+    await window.EduviaDB.init();
+    const status = window.EduviaDB.getStatus();
+
+    const savedProgress = await window.EduviaDB.getProgress('student_progress');
+    if (savedProgress && typeof savedProgress === 'object') {
+      if (savedProgress.profile) state.profile = { ...state.profile, ...savedProgress.profile };
+      if (savedProgress.tracker) state.tracker = savedProgress.tracker;
+      if (Array.isArray(savedProgress.docVault)) state.docVault = savedProgress.docVault;
+      if (Array.isArray(savedProgress.bookmarkedUpdates)) state.bookmarkedUpdates = savedProgress.bookmarkedUpdates;
+      if (Array.isArray(savedProgress.readNotifications)) state.readNotifications = savedProgress.readNotifications;
+      if (typeof savedProgress.quizBest === 'number') state.quizBest = savedProgress.quizBest;
+      renderSummary();
+      renderHome();
+      renderBenefitsGrid();
+      renderDocVault();
+      updateNotifBadge();
+    } else {
+      // Seed IndexedDB with current state on first connection
+      saveState();
+    }
+
+    const dbActivities = await window.EduviaDB.getActivities();
+    if (dbActivities.length > 0) {
+      state.activities = dbActivities
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+        .slice(0, 30);
+      renderActivities();
+    } else {
+      state.activities.forEach((act) => window.EduviaDB.addActivity(act));
+    }
+
+    if (label) {
+      label.textContent = status.mode === 'indexeddb'
+        ? `Connected to ${status.name} (IndexedDB) · Accounts, Activities, Results & Progress synced`
+        : 'LocalStorage fallback active · Data stored in your browser';
+    }
+  }
+
   // ---------- Init ----------
   function init() {
     applyTheme(state.theme);
@@ -2771,6 +2840,7 @@
     renderActivities();
     switchView(state.activeView || 'home');
     initSplashScreen();
+    hydrateFromDB();
   }
 
   document.addEventListener('DOMContentLoaded', init);
