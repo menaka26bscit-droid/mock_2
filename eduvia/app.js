@@ -296,7 +296,34 @@
         : 'Complete your document vault and track saved benefits to raise your readiness.';
   }
 
+  const CATEGORY_DESCRIPTIONS = {
+    scholarships: 'Merit awards, first-generation grants, research stipends, and tuition support.',
+    tech: 'Developer packs, cloud credits, productivity suites, and laptop subsidies.',
+    transit: 'Discounted metro, bus, intercity rail, and bike-share commuting programs.',
+    housing: 'Emergency financial aid, meal & grocery vouchers, and rent/utility relief.',
+    health: 'Free teletherapy, crisis support, dental coverage, and vision vouchers.',
+    career: 'Peer tutoring, certification exam vouchers, and conference travel grants.'
+  };
+
   function renderDashboard() {
+    const dashCatBar = document.getElementById('dash-category-pills');
+    if (dashCatBar) {
+      dashCatBar.innerHTML = CATEGORIES.map((cat) => {
+        const count = cat.id === 'all'
+          ? BENEFITS.length
+          : BENEFITS.filter((b) => b.category === cat.id).length;
+        return `<button type="button" class="category-chip" data-dash-cat="${esc(cat.id)}">${cat.id !== 'all' ? getCategoryIcon(cat.id) : ''}${esc(cat.label)} <span class="chip-count">${count}</span></button>`;
+      }).join('');
+      dashCatBar.querySelectorAll('[data-dash-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filters.category = btn.getAttribute('data-dash-cat');
+          renderCategoryChips();
+          renderBenefitsGrid();
+          saveState();
+          switchView('discover');
+        });
+      });
+    }
     const enriched = BENEFITS.map((b) => ({
       ...b,
       match: computeMatch(b),
@@ -554,6 +581,7 @@
       const active = state.filters.category === cat.id ? 'active' : '';
       return `
         <button type="button" class="category-chip ${active}" role="tab" aria-selected="${active ? 'true' : 'false'}" data-category="${esc(cat.id)}">
+          ${cat.id !== 'all' ? getCategoryIcon(cat.id) : ''}
           ${esc(cat.label)}
           <span class="chip-count">${count}</span>
         </button>`;
@@ -632,6 +660,17 @@
     document.querySelectorAll('.filter-pill').forEach((pill) => {
       pill.classList.toggle('active', state.filters.quick.includes(pill.getAttribute('data-quick')));
     });
+
+    const activeCatBar = document.getElementById('active-category-bar');
+    if (activeCatBar) {
+      if (state.filters.category !== 'all') {
+        activeCatBar.hidden = false;
+        document.getElementById('active-cat-title').textContent = getCategoryLabel(state.filters.category);
+        document.getElementById('active-cat-desc').textContent = CATEGORY_DESCRIPTIONS[state.filters.category] || 'Benefits filtered by selected type.';
+      } else {
+        activeCatBar.hidden = true;
+      }
+    }
 
     const items = getFilteredBenefits();
     countEl.textContent = items.length === BENEFITS.length
@@ -1353,6 +1392,15 @@
 
     document.getElementById('reset-filters-btn').addEventListener('click', resetAllFilters);
     document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+    const activeCatReset = document.getElementById('active-cat-reset');
+    if (activeCatReset) {
+      activeCatReset.addEventListener('click', () => {
+        state.filters.category = 'all';
+        renderCategoryChips();
+        renderBenefitsGrid();
+        saveState();
+      });
+    }
 
     // Drawer
     document.getElementById('drawer-close').addEventListener('click', closeDetailDrawer);

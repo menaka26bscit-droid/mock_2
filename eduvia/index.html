@@ -276,6 +276,10 @@
           </div>
         </div>
 
+        <div class="dash-category-bar" id="dash-category-pills" aria-label="Filter benefits by type">
+          <!-- Populated by JS -->
+        </div>
+
         <!-- KPI Row -->
         <div class="dash-kpi-grid" id="dash-kpi-grid">
           <!-- Populated by JS -->
@@ -454,6 +458,15 @@
           <button type="button" class="filter-pill" data-quick="instant">Instant Claim</button>
           <button type="button" class="filter-pill" data-quick="saved">Saved Only</button>
           <button type="button" class="filter-reset" id="reset-filters-btn" hidden>Clear filters</button>
+        </div>
+
+        <!-- Active Category Summary Banner -->
+        <div class="active-category-bar" id="active-category-bar" hidden>
+          <div>
+            <strong id="active-cat-title">Category</strong>
+            <span id="active-cat-desc">Filtered benefits by type</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="active-cat-reset">Show All Types</button>
         </div>
 
         <div class="results-meta">
