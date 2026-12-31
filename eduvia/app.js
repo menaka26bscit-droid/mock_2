@@ -985,6 +985,123 @@
       if (e.status === 'approved') approvedValue += e.estimatedSavings;
     });
 
+    // Learning Progress & Completed Activities Panel
+    const lpPanel = document.getElementById('learning-progress-panel');
+    if (lpPanel) {
+      const quizTotal = QUIZ.length || 1;
+      const quizBest = state.quizBest || 0;
+      const quizPct = Math.round((quizBest / quizTotal) * 100);
+
+      const docsTotal = DOCUMENTS.length || 1;
+      const docsDone = state.docVault.length;
+      const docsPct = Math.round((docsDone / docsTotal) * 100);
+
+      const stepsCompleted = entries.reduce((sum, e) => sum + (Array.isArray(e.stepsDone) ? e.stepsDone.length : 0), 0);
+      const stepsTotal = Math.max(1, entries.reduce((sum, e) => sum + e.steps.length, 0));
+      const stepsPct = entries.length ? Math.round((stepsCompleted / stepsTotal) * 100) : 0;
+
+      const benefitsPct = entries.length ? Math.round(((counts.approved + counts.submitted) / Math.max(1, entries.length)) * 100) : 0;
+      const overallPct = Math.round(quizPct * 0.3 + docsPct * 0.3 + stepsPct * 0.2 + benefitsPct * 0.2);
+
+      const milestones = [
+        {
+          title: 'Create Student Account',
+          sub: state.profile.registered ? 'Account registered & active' : 'Complete registration with your details',
+          done: Boolean(state.profile.registered),
+          nav: 'register'
+        },
+        {
+          title: 'Complete Eligibility Check',
+          sub: state.profile.major ? `Major: ${state.profile.major} · GPA ${state.profile.gpa}` : 'Enter academic & financial details',
+          done: Boolean(state.profile.major || state.activities.some((a) => a.title.toLowerCase().includes('eligibility'))),
+          nav: 'eligibility'
+        },
+        {
+          title: 'Prepare Core Documents',
+          sub: `${docsDone}/${DOCUMENTS.length} documents ready in vault`,
+          done: DOCUMENTS.filter((d) => d.required).every((d) => state.docVault.includes(d.id)),
+          nav: 'guides'
+        },
+        {
+          title: 'Complete Awareness Quiz',
+          sub: quizBest > 0 ? `Best score: ${quizBest}/${QUIZ.length} (${quizPct}%)` : 'Take the 8-question interactive quiz',
+          done: quizBest > 0,
+          nav: 'activities'
+        }
+      ];
+      const doneMilestones = milestones.filter((m) => m.done).length;
+
+      lpPanel.innerHTML = `
+        <div class="lp-head">
+          <div>
+            <h3>Learning Progress &amp; Completed Activities</h3>
+            <p>${doneMilestones} of ${milestones.length} core milestones completed &middot; ${state.activities.length} total activities logged</p>
+          </div>
+          <div class="lp-pct-badge">${overallPct}%</div>
+        </div>
+
+        <div class="overview-meter" aria-hidden="true">
+          <div class="overview-meter-fill" style="width: ${overallPct}%"></div>
+        </div>
+
+        <div class="lp-bars-grid">
+          <div class="lp-bar-card">
+            <div class="status-bar-top">
+              <span>Awareness Quiz (Best)</span>
+              <strong>${quizBest}/${QUIZ.length} (${quizPct}%)</strong>
+            </div>
+            <div class="status-bar-track" style="margin-top:6px;">
+              <div class="status-bar-fill approved" style="width: ${quizPct}%"></div>
+            </div>
+          </div>
+          <div class="lp-bar-card">
+            <div class="status-bar-top">
+              <span>Document Preparation</span>
+              <strong>${docsDone}/${DOCUMENTS.length} (${docsPct}%)</strong>
+            </div>
+            <div class="status-bar-track" style="margin-top:6px;">
+              <div class="status-bar-fill saved" style="width: ${docsPct}%"></div>
+            </div>
+          </div>
+          <div class="lp-bar-card">
+            <div class="status-bar-top">
+              <span>Application Guidance Steps</span>
+              <strong>${stepsCompleted}/${entries.length ? stepsTotal : 0} (${stepsPct}%)</strong>
+            </div>
+            <div class="status-bar-track" style="margin-top:6px;">
+              <div class="status-bar-fill in-progress" style="width: ${stepsPct}%"></div>
+            </div>
+          </div>
+          <div class="lp-bar-card">
+            <div class="status-bar-top">
+              <span>Submitted / Approved Benefits</span>
+              <strong>${counts.approved + counts.submitted}/${entries.length} (${benefitsPct}%)</strong>
+            </div>
+            <div class="status-bar-track" style="margin-top:6px;">
+              <div class="status-bar-fill submitted" style="width: ${benefitsPct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="lp-milestones-title">Completed Activities &amp; Milestones</h4>
+        <div class="lp-milestones-grid">
+          ${milestones.map((m) => `
+            <div class="lp-milestone ${m.done ? 'is-done' : ''}">
+              <div class="lp-milestone-info">
+                <strong>${esc(m.title)}</strong>
+                <span>${esc(m.sub)}</span>
+              </div>
+              <button type="button" class="pill ${m.done ? 'pill-emerald' : 'pill-amber'}" style="border:0;cursor:pointer;" data-lp-nav="${esc(m.nav)}">${m.done ? 'Done' : 'Start'}</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      lpPanel.querySelectorAll('[data-lp-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-lp-nav')));
+      });
+    }
+
     document.getElementById('tracker-stats-grid').innerHTML = `
       <div class="stat-tile">
         <div class="stat-tile-label">Tracked Benefits</div>
