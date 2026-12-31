@@ -78,6 +78,7 @@ $ClassFiles = Get-ChildItem -Path "$BuildDir\classes" -Filter "*.class" -Recurse
 if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
 Write-Host "==> Injecting classes.dex into APK..." -ForegroundColor Cyan
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open("$BuildDir\unsigned.apk", [System.IO.Compression.ZipArchiveMode]::Update)
 try {

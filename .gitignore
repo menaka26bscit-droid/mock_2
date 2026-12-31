@@ -1,0 +1,10 @@
+# Android temporary build & signing files
+android/build-out/
+android/.signing/
+android/.gradle/
+android/local.properties
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log
