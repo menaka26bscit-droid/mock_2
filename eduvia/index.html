@@ -99,6 +99,7 @@
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
         </button>
+        <button class="btn btn-primary btn-sm header-register-btn" type="button" data-nav="register" id="header-register-btn">Register</button>
         <button class="profile-btn" id="open-profile-btn" type="button" aria-label="Student profile and verification">
           <span class="avatar-chip" id="header-avatar">MS</span>
           <span class="profile-btn-text" id="header-profile-label">Maya S.</span>
@@ -120,6 +121,7 @@
           <div class="home-status-pill" id="home-profile-pill">
             <span class="status-dot" aria-hidden="true"></span>
             <span id="home-profile-summary">Undergraduate &middot; Full-time</span>
+            <button type="button" class="text-link home-register-link" data-nav="register">Register</button>
           </div>
         </div>
 
@@ -609,6 +611,137 @@
         </div>
       </div>
     </section>
+    <!-- ==================== VIEW: STUDENT REGISTRATION ==================== -->
+    <section id="view-register" class="view" aria-labelledby="register-heading" hidden>
+      <div class="container section-pad">
+        <div class="register-layout">
+          <div class="register-intro">
+            <span class="eyebrow-tag">Create Student Account</span>
+            <h2 id="register-heading">Student Registration</h2>
+            <p class="register-lead">Create your Eduvia account with your academic email and basic details to unlock personalized benefit matching and progress tracking.</p>
+
+            <ul class="register-perks">
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Personalized match scores</strong> across scholarships, tech, transit, and campus aid</span>
+              </li>
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Document Vault checklist</strong> so you can verify once and apply faster</span>
+              </li>
+              <li>
+                <span class="perk-dot" aria-hidden="true"></span>
+                <span><strong>Private local demo storage</strong> — passwords are never stored in plain text</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="register-card">
+            <form id="register-form" novalidate>
+              <div class="form-section-title">Account Information</div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="reg-name">Full Name <span class="req">*</span></label>
+                  <input type="text" id="reg-name" class="form-control" placeholder="e.g. Priya Nair" autocomplete="name" required />
+                  <span class="field-error" id="err-reg-name" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="reg-email">Academic Email <span class="req">*</span></label>
+                  <input type="email" id="reg-email" class="form-control" placeholder="name@university.edu" autocomplete="email" required />
+                  <span class="field-error" id="err-reg-email" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-grid-2 reg-gap-top">
+                <div class="form-group">
+                  <label for="reg-password">Password <span class="req">*</span></label>
+                  <div class="password-wrap">
+                    <input type="password" id="reg-password" class="form-control" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required />
+                    <button type="button" class="pw-toggle" id="reg-pw-toggle" aria-label="Show password">Show</button>
+                  </div>
+                  <div class="strength-wrap" aria-live="polite">
+                    <div class="strength-bar"><span id="reg-strength-fill"></span></div>
+                    <span class="strength-label" id="reg-strength-label">Min 8 characters</span>
+                  </div>
+                  <span class="field-error" id="err-reg-password" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="reg-confirm">Confirm Password <span class="req">*</span></label>
+                  <input type="password" id="reg-confirm" class="form-control" placeholder="Re-enter password" autocomplete="new-password" required />
+                  <span class="field-error" id="err-reg-confirm" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-section-title reg-section-gap">Basic Student Details</div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="reg-university">University / College <span class="req">*</span></label>
+                  <input type="text" id="reg-university" class="form-control" placeholder="e.g. State University" required />
+                  <span class="field-error" id="err-reg-university" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="reg-student-id">Student ID Number</label>
+                  <input type="text" id="reg-student-id" class="form-control" placeholder="e.g. STU-2026-1042" />
+                </div>
+                <div class="form-group">
+                  <label for="reg-degree">Academic Level</label>
+                  <select id="reg-degree" class="form-control">
+                    <option value="undergraduate">Undergraduate</option>
+                    <option value="graduate">Graduate / Master's</option>
+                    <option value="phd">Doctoral / Ph.D.</option>
+                    <option value="highschool">Incoming / Pre-College</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-enrollment">Enrollment Status</label>
+                  <select id="reg-enrollment" class="form-control">
+                    <option value="full-time">Full-time</option>
+                    <option value="part-time">Part-time</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-residency">Student Status</label>
+                  <select id="reg-residency" class="form-control">
+                    <option value="domestic">Domestic / Citizen</option>
+                    <option value="international">International Student</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-phone">Phone Number</label>
+                  <input type="tel" id="reg-phone" class="form-control" placeholder="+1 (555) 000-0000" autocomplete="tel" />
+                </div>
+              </div>
+
+              <label class="checkbox-row reg-terms">
+                <input type="checkbox" id="reg-terms" required />
+                <span>I confirm I am a current or incoming student and agree to Eduvia's terms of use.</span>
+              </label>
+              <span class="field-error" id="err-reg-terms" role="alert"></span>
+
+              <div class="register-actions">
+                <button type="button" class="btn btn-secondary" data-nav="home">Back to Home</button>
+                <button type="submit" class="btn btn-primary">Create Student Account</button>
+              </div>
+            </form>
+
+            <div class="register-success" id="register-success" hidden>
+              <div class="success-icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </div>
+              <h3>Registration Complete!</h3>
+              <p id="register-success-msg">Your student profile is ready and your benefit matches have been updated.</p>
+              <div class="register-success-actions">
+                <button type="button" class="btn btn-secondary" data-nav="home">Go to Home</button>
+                <button type="button" class="btn btn-primary" data-nav="discover">Explore Student Benefits</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW: ACTIVITIES ==================== -->
     <section id="view-activities" class="view" aria-labelledby="activities-heading" hidden>
       <div class="container section-pad">

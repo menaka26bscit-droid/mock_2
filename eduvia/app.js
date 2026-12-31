@@ -198,6 +198,7 @@
     if (viewId === 'tracker') renderTracker();
     if (viewId === 'guides') renderDocVault();
     if (viewId === 'activities') renderActivities();
+    if (viewId === 'register') resetRegisterView();
     if (viewId === 'eligibility') syncWizardFromProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     saveState();
@@ -1172,10 +1173,142 @@
     document.addEventListener('keydown', onEsc);
   }
 
+  // ---------- Student Registration ----------
+  function evaluatePassword(pw) {
+    let score = 0;
+    if (pw.length >= 8) score += 1;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
+    if (/\d/.test(pw)) score += 1;
+    if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+    return score;
+  }
+
+  function updateStrengthMeter() {
+    const pw = document.getElementById('reg-password').value;
+    const fill = document.getElementById('reg-strength-fill');
+    const label = document.getElementById('reg-strength-label');
+    if (!pw) {
+      fill.style.width = '0%';
+      label.textContent = 'Min 8 characters';
+      return;
+    }
+    const score = evaluatePassword(pw);
+    const meta = [
+      { w: '22%', c: '#e11d48', t: 'Weak' },
+      { w: '45%', c: '#d97706', t: 'Fair' },
+      { w: '72%', c: '#0284c7', t: 'Good' },
+      { w: '100%', c: '#059669', t: 'Strong' }
+    ][Math.max(0, score - 1)];
+    fill.style.width = meta.w;
+    fill.style.background = meta.c;
+    label.textContent = meta.t;
+  }
+
+  function setFieldError(id, msg) {
+    const err = document.getElementById('err-' + id);
+    const input = document.getElementById(id);
+    if (err) err.textContent = msg;
+    if (input) input.classList.toggle('invalid', Boolean(msg));
+  }
+
+  function resetRegisterView() {
+    const form = document.getElementById('register-form');
+    const success = document.getElementById('register-success');
+    if (form && success) {
+      form.hidden = false;
+      success.hidden = true;
+    }
+  }
+
+  function bindRegistration() {
+    const form = document.getElementById('register-form');
+    if (!form) return;
+
+    const pwInput = document.getElementById('reg-password');
+    const pwToggle = document.getElementById('reg-pw-toggle');
+
+    pwInput.addEventListener('input', updateStrengthMeter);
+    pwToggle.addEventListener('click', () => {
+      const show = pwInput.type === 'password';
+      pwInput.type = show ? 'text' : 'password';
+      pwToggle.textContent = show ? 'Hide' : 'Show';
+      pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pw = pwInput.value;
+      const confirm = document.getElementById('reg-confirm').value;
+      const university = document.getElementById('reg-university').value.trim();
+      const studentId = document.getElementById('reg-student-id').value.trim();
+      const degree = document.getElementById('reg-degree').value;
+      const enrollment = document.getElementById('reg-enrollment').value;
+      const residency = document.getElementById('reg-residency').value;
+      const phone = document.getElementById('reg-phone').value.trim();
+      const terms = document.getElementById('reg-terms').checked;
+
+      let valid = true;
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      setFieldError('reg-name', name.length >= 2 ? '' : 'Please enter your full name.');
+      if (name.length < 2) valid = false;
+
+      setFieldError('reg-email', emailOk ? '' : 'Please enter a valid email address.');
+      if (!emailOk) valid = false;
+
+      setFieldError('reg-password', pw.length >= 8 ? '' : 'Password must be at least 8 characters.');
+      if (pw.length < 8) valid = false;
+
+      setFieldError('reg-confirm', confirm === pw && confirm.length > 0 ? '' : 'Passwords do not match.');
+      if (confirm !== pw || confirm.length === 0) valid = false;
+
+      setFieldError('reg-university', university.length >= 2 ? '' : 'Please enter your university or college.');
+      if (university.length < 2) valid = false;
+
+      setFieldError('reg-terms', terms ? '' : 'Please accept the terms to continue.');
+      if (!terms) valid = false;
+
+      if (!valid) return;
+
+      // Save student profile (never persist raw plaintext password)
+      state.profile = {
+        ...state.profile,
+        name,
+        email,
+        university,
+        studentId,
+        degree,
+        enrollment,
+        residency,
+        phone,
+        registered: true,
+        registeredAt: new Date().toISOString()
+      };
+
+      logActivity('profile', `Registered student account: ${name}`, `${university} · ${email}`);
+      saveState();
+      renderSummary();
+      renderHome();
+      renderBenefitsGrid();
+      renderActivities();
+
+      form.reset();
+      updateStrengthMeter();
+      form.hidden = true;
+      document.getElementById('register-success-msg').textContent =
+        `Welcome to Eduvia, ${name.split(/\s+/)[0]}! Your profile at ${university} is active and benefit matches are updated.`;
+      document.getElementById('register-success').hidden = false;
+      showToast('Student account created successfully');
+    });
+  }
+
   // ---------- Init ----------
   function init() {
     applyTheme(state.theme);
     bindEvents();
+    bindRegistration();
     renderSummary();
     renderHome();
     renderCategoryChips();
