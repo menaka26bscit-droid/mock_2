@@ -1249,10 +1249,27 @@ button, input, select { font-family: inherit; }
   font-size: 0.82rem;
   color: var(--text-muted);
 }
+.wiz-result-detailed {
+  align-items: flex-start;
+}
+.wiz-result-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.wiz-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
 .wiz-result-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .wizard-footer {

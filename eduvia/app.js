@@ -157,10 +157,28 @@
     }
 
     if (benefit.needBased && p.financialNeed) score += 10;
+    if (p.firstGen && benefit.id === 'first-gen-bridge') score += 12;
+    if (p.major && /comp|soft|data|eng|it|tech|ai|cyber/i.test(p.major) && benefit.category === 'tech') score += 5;
     if (Array.isArray(p.priorities) && p.priorities.includes(benefit.category)) score += 9;
     if (benefit.instantClaim) score += 4;
 
     return Math.max(18, Math.min(99, Math.round(score)));
+  }
+
+  function getEligibilityReasons(benefit) {
+    const p = state.profile;
+    const reasons = [];
+    const degLabel = { undergraduate: 'Undergraduate', graduate: 'Graduate', phd: 'Doctoral', highschool: 'Pre-College' };
+
+    if (benefit.degrees.includes(p.degree)) reasons.push(`Fits ${degLabel[p.degree] || p.degree}`);
+    if (benefit.minGpa > 0 && Number(p.gpa) >= benefit.minGpa) reasons.push(`GPA ${benefit.minGpa.toFixed(1)}+ met`);
+    if (p.residency === 'international' && benefit.internationalEligible) reasons.push('International OK');
+    if (benefit.needBased && p.financialNeed) reasons.push('Need-based match');
+    if (p.firstGen && benefit.id === 'first-gen-bridge') reasons.push('First-gen priority');
+    if (benefit.instantClaim) reasons.push('Instant approval');
+    else if (Array.isArray(p.priorities) && p.priorities.includes(benefit.category)) reasons.push('Priority area');
+
+    return reasons.slice(0, 4);
   }
 
   function getMatchClass(score) {
@@ -1089,21 +1107,37 @@
     }
 
     const container = document.getElementById('wizard-results-list');
-    container.innerHTML = matches.map((b) => `
-      <div class="wiz-result-row">
+    container.innerHTML = matches.map((b) => {
+      const reasons = getEligibilityReasons(b);
+      const isSaved = Boolean(state.tracker[b.id]);
+      const statusLabel = b.match >= 85 ? 'Strong Match' : b.match >= 70 ? 'Suitable' : 'Check Criteria';
+      return `
+      <div class="wiz-result-row wiz-result-detailed">
         <div class="wiz-result-info">
-          <strong>${esc(b.title)}</strong>
-          <span>${esc(b.provider)} &middot; ${esc(b.valueLabel)} &middot; ${esc(b.dl.text)}</span>
+          <div class="wiz-result-title-row">
+            <strong>${esc(b.title)}</strong>
+            <span class="pill ${b.match >= 70 ? 'pill-emerald' : 'pill-amber'}">${statusLabel}</span>
+          </div>
+          <span>${esc(b.provider)} &middot; <strong>${esc(b.valueLabel)}</strong> &middot; ${esc(b.dl.text)}</span>
+          ${reasons.length ? `<div class="wiz-reasons">${reasons.map((r) => `<span class="mini-tag">${esc(r)}</span>`).join('')}</div>` : ''}
         </div>
         <div class="wiz-result-actions">
           <span class="match-chip ${getMatchClass(b.match)}">${b.match}% Match</span>
-          <button type="button" class="btn btn-secondary btn-sm" data-wiz-open="${esc(b.id)}">View</button>
+          <button type="button" class="btn ${isSaved ? 'btn-secondary' : 'btn-primary'} btn-sm" data-wiz-save="${esc(b.id)}">${isSaved ? 'Saved' : 'Save'}</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-wiz-open="${esc(b.id)}">Details</button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
 
     container.querySelectorAll('[data-wiz-open]').forEach((btn) => {
       btn.addEventListener('click', () => openBenefitDetail(btn.getAttribute('data-wiz-open')));
+    });
+
+    container.querySelectorAll('[data-wiz-save]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleSaveBenefit(btn.getAttribute('data-wiz-save'));
+        renderWizardResults();
+      });
     });
   }
 
