@@ -21,6 +21,49 @@ window.EDUVIA_DOCUMENTS = [
   { id: 'resume', title: 'Updated 1-Page Student Resume', sub: 'Speeds up travel grants, fellowships, and certification aid' }
 ];
 
+window.EDUVIA_UPDATES = [
+  {
+    id: 'upd-horizon-deadline',
+    type: 'urgent',
+    badge: 'Urgent',
+    title: 'Horizon Academic Merit Scholarship closes soon',
+    detail: 'Submit your 400-word impact statement and unofficial transcript before January 18 to be considered for the $3,500/yr award.',
+    date: 'Due Jan 18',
+    actionLabel: 'Open Scholarship',
+    benefitId: 'merit-scholars-grant'
+  },
+  {
+    id: 'upd-laptop-fund',
+    type: 'new',
+    badge: 'New',
+    title: 'Hardware & Laptop Subsidy window reopened',
+    detail: 'Eligible students can now request up to $500 toward essential laptops, tablets, or assistive coursework technology.',
+    date: 'Updated Dec 29',
+    actionLabel: 'View Benefit',
+    benefitId: 'laptop-device-subsidy'
+  },
+  {
+    id: 'upd-transit-renewal',
+    type: 'reminder',
+    badge: 'Reminder',
+    title: 'Activate your Spring 2027 Metro & Bus Pass',
+    detail: 'Link your current student ID in the regional transit app to keep unlimited 50%-off campus rides active next term.',
+    date: 'Spring Term',
+    actionLabel: 'Check Pass',
+    benefitId: 'metro-campus-pass'
+  },
+  {
+    id: 'upd-doc-vault',
+    type: 'tip',
+    badge: 'Tip',
+    title: 'Upload your Enrollment Verification Letter once',
+    detail: 'Keep a PDF under 2 MB ready in your Document Vault to finish merit, housing, and travel grant applications in minutes.',
+    date: 'Quick Tip',
+    actionLabel: 'Open Documents',
+    navTarget: 'guides'
+  }
+];
+
 window.EDUVIA_BENEFITS = [
   {
     id: 'merit-scholars-grant',

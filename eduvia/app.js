@@ -16,6 +16,7 @@
   const CATEGORIES = window.EDUVIA_CATEGORIES || [];
   const BENEFITS = window.EDUVIA_BENEFITS || [];
   const DOCUMENTS = window.EDUVIA_DOCUMENTS || [];
+  const UPDATES = window.EDUVIA_UPDATES || [];
 
   const DEFAULT_STATE = {
     theme: 'light',
@@ -43,6 +44,7 @@
       { id: 'act-4', type: 'profile', title: 'Student profile verified', detail: 'Match scores updated for Undergraduate · Full-time', time: '3 days ago' }
     ],
     docVault: ['edu-email', 'student-id'],
+    dismissedUpdates: [],
     filters: {
       category: 'all',
       search: '',
@@ -71,6 +73,7 @@
         filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) },
         tracker: parsed.tracker || structuredClone(DEFAULT_STATE.tracker),
         activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_STATE.activities),
+        dismissedUpdates: Array.isArray(parsed.dismissedUpdates) ? parsed.dismissedUpdates : [],
         docVault: Array.isArray(parsed.docVault) ? parsed.docVault : [...DEFAULT_STATE.docVault]
       };
     } catch {
@@ -200,6 +203,7 @@
       }
     });
     if (viewId === 'home') renderHome();
+    if (viewId === 'dashboard') renderDashboard();
     if (viewId === 'tracker') renderTracker();
     if (viewId === 'guides') renderDocVault();
     if (viewId === 'activities') renderActivities();
@@ -270,6 +274,138 @@
       pct >= 80
         ? 'Great momentum! You are well prepared to claim your top student benefits.'
         : 'Complete your document vault and track saved benefits to raise your readiness.';
+  }
+
+  function renderDashboard() {
+    const enriched = BENEFITS.map((b) => ({
+      ...b,
+      match: computeMatch(b),
+      dl: getDeadlineInfo(b.deadline)
+    })).sort((a, b) => b.match - a.match || b.estimatedSavings - a.estimatedSavings);
+
+    const highMatches = enriched.filter((b) => b.match >= 80);
+    const totalValue = highMatches.reduce((sum, b) => sum + b.estimatedSavings, 0);
+    const closingSoon = enriched.filter((b) => b.dl.urgent).length;
+    const activeUpdates = UPDATES.filter((u) => !state.dismissedUpdates.includes(u.id));
+
+    document.getElementById('dash-kpi-grid').innerHTML = `
+      <div class="dash-kpi-card">
+        <div class="dash-kpi-label">Available Benefits</div>
+        <div class="dash-kpi-val">${BENEFITS.length}</div>
+        <div class="dash-kpi-sub">${highMatches.length} high matches for you</div>
+      </div>
+      <div class="dash-kpi-card">
+        <div class="dash-kpi-label">Estimated Annual Value</div>
+        <div class="dash-kpi-val" style="color: var(--emerald)">${formatMoney(totalValue)}</div>
+        <div class="dash-kpi-sub">Across eligible programs</div>
+      </div>
+      <div class="dash-kpi-card">
+        <div class="dash-kpi-label">Ending Soon</div>
+        <div class="dash-kpi-val" style="color: var(--rose)">${closingSoon}</div>
+        <div class="dash-kpi-sub">Next 25 days</div>
+      </div>
+      <div class="dash-kpi-card">
+        <div class="dash-kpi-label">Important Updates</div>
+        <div class="dash-kpi-val" style="color: var(--primary)">${activeUpdates.length}</div>
+        <div class="dash-kpi-sub">${state.docVault.length}/${DOCUMENTS.length} documents ready</div>
+      </div>
+    `;
+
+    // Available benefits spotlight (top 6)
+    const benList = document.getElementById('dash-benefit-list');
+    benList.innerHTML = enriched.slice(0, 6).map((b) => `
+      <article class="dash-benefit-item">
+        <div class="dash-benefit-left">
+          <div class="card-icon cat-${esc(b.category)}">${getCategoryIcon(b.category)}</div>
+          <div class="dash-benefit-info">
+            <h4>${esc(b.title)}</h4>
+            <p class="dash-benefit-meta">${esc(b.provider)} &middot; <strong>${esc(b.valueLabel)}</strong> &middot; <span class="${b.dl.urgent ? 'card-deadline urgent' : ''}">${esc(b.dl.text)}</span></p>
+          </div>
+        </div>
+        <div class="dash-benefit-right">
+          <span class="match-chip ${getMatchClass(b.match)}">${b.match}%</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-dash-open="${esc(b.id)}">View</button>
+        </div>
+      </article>
+    `).join('');
+
+    benList.querySelectorAll('[data-dash-open]').forEach((btn) => {
+      btn.addEventListener('click', () => openBenefitDetail(btn.getAttribute('data-dash-open')));
+    });
+
+    // Important updates feed
+    const updSub = document.getElementById('dash-updates-sub');
+    const resetUpd = document.getElementById('dash-reset-updates');
+    const updList = document.getElementById('dash-updates-list');
+
+    resetUpd.hidden = state.dismissedUpdates.length === 0;
+    updSub.textContent = activeUpdates.length > 0
+      ? `${activeUpdates.length} active announcement${activeUpdates.length === 1 ? '' : 's'}`
+      : 'All caught up!';
+
+    const badgeClass = { urgent: 'pill-rose', new: 'pill-emerald', reminder: 'pill-amber', tip: 'pill-indigo' };
+
+    if (activeUpdates.length === 0) {
+      updList.innerHTML = `<p class="dash-benefit-meta">No pending updates right now. Click "Restore all" to view previous announcements.</p>`;
+    } else {
+      updList.innerHTML = activeUpdates.map((u) => `
+        <article class="update-card">
+          <div class="update-card-top">
+            <span class="pill ${badgeClass[u.type] || 'pill-indigo'}">${esc(u.badge)}</span>
+            <span class="update-date">${esc(u.date)}</span>
+          </div>
+          <h4>${esc(u.title)}</h4>
+          <p>${esc(u.detail)}</p>
+          <div class="update-card-actions">
+            <button type="button" class="text-link" ${u.benefitId ? `data-upd-benefit="${esc(u.benefitId)}"` : `data-upd-nav="${esc(u.navTarget || 'discover')}"`}>${esc(u.actionLabel)} &rarr;</button>
+            <button type="button" class="update-dismiss" data-upd-dismiss="${esc(u.id)}">Dismiss</button>
+          </div>
+        </article>
+      `).join('');
+
+      updList.querySelectorAll('[data-upd-benefit]').forEach((btn) => {
+        btn.addEventListener('click', () => openBenefitDetail(btn.getAttribute('data-upd-benefit')));
+      });
+      updList.querySelectorAll('[data-upd-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-upd-nav')));
+      });
+      updList.querySelectorAll('[data-upd-dismiss]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-upd-dismiss');
+          if (!state.dismissedUpdates.includes(id)) state.dismissedUpdates.push(id);
+          saveState();
+          renderDashboard();
+          showToast('Update dismissed');
+        });
+      });
+    }
+
+    // Application status bars
+    const counts = { approved: 0, submitted: 0, 'in-progress': 0, saved: 0 };
+    Object.values(state.tracker).forEach((t) => {
+      if (counts[t.status] !== undefined) counts[t.status] += 1;
+    });
+    const denom = Math.max(1, Object.keys(state.tracker).length);
+    const rows = [
+      { key: 'approved', label: 'Approved' },
+      { key: 'submitted', label: 'Submitted' },
+      { key: 'in-progress', label: 'In Progress' },
+      { key: 'saved', label: 'Saved' }
+    ];
+    document.getElementById('dash-status-bars').innerHTML = rows.map((r) => {
+      const pct = Math.round((counts[r.key] / denom) * 100);
+      return `
+        <div class="status-bar-row">
+          <div class="status-bar-top">
+            <span>${r.label}</span>
+            <strong>${counts[r.key]}</strong>
+          </div>
+          <div class="status-bar-track">
+            <div class="status-bar-fill ${r.key}" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   function renderActivities() {
@@ -1126,6 +1262,13 @@
         appendChat('user', esc(prompt));
         setTimeout(() => appendChat('bot', answerAssistant(prompt)), 180);
       });
+    });
+
+    document.getElementById('dash-reset-updates').addEventListener('click', () => {
+      state.dismissedUpdates = [];
+      saveState();
+      renderDashboard();
+      showToast('All updates restored');
     });
 
     // Global Escape key

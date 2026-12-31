@@ -73,6 +73,7 @@
 
       <nav class="desktop-nav" aria-label="Primary navigation">
         <button class="nav-link active" data-nav="home" type="button">Home</button>
+        <button class="nav-link" data-nav="dashboard" type="button">Dashboard</button>
         <button class="nav-link" data-nav="discover" type="button">Student Benefits</button>
         <button class="nav-link" data-nav="eligibility" type="button">Eligibility</button>
         <button class="nav-link" data-nav="guides" type="button">Documents</button>
@@ -228,7 +229,75 @@
               <div class="overview-meter-fill" id="home-readiness-fill"></div>
             </div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-nav="tracker">View Progress</button>
+          <button type="button" class="btn btn-primary btn-sm" data-nav="dashboard">Open Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: STUDENT DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view" aria-labelledby="dashboard-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header row-between">
+          <div>
+            <span class="eyebrow-tag">Student Overview</span>
+            <h2 id="dashboard-heading">Student Dashboard</h2>
+            <p>Your available benefits, personalized savings, application status, and important updates in one place.</p>
+          </div>
+          <div class="dash-head-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-nav="eligibility">Update Eligibility</button>
+            <button type="button" class="btn btn-primary btn-sm" data-nav="discover">Browse All Benefits</button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="dash-kpi-grid" id="dash-kpi-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Main Two-Column Dashboard -->
+        <div class="dash-grid">
+          <!-- Available Benefits Column -->
+          <div class="dash-panel">
+            <div class="dash-panel-head">
+              <div>
+                <h3>Available Benefits for You</h3>
+                <p>Top matched programs ready to save or claim</p>
+              </div>
+              <button type="button" class="text-link" data-nav="discover">View all &rarr;</button>
+            </div>
+            <div class="dash-benefit-list" id="dash-benefit-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: Important Updates + Progress Breakdown -->
+          <div class="dash-side">
+            <div class="dash-panel">
+              <div class="dash-panel-head">
+                <div>
+                  <h3>Important Updates</h3>
+                  <p id="dash-updates-sub">Deadlines, renewals &amp; announcements</p>
+                </div>
+                <button type="button" class="text-link" id="dash-reset-updates" hidden>Restore all</button>
+              </div>
+              <div class="dash-updates-list" id="dash-updates-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="dash-panel">
+              <div class="dash-panel-head">
+                <div>
+                  <h3>Application Snapshot</h3>
+                  <p>Live status across your tracked benefits</p>
+                </div>
+                <button type="button" class="text-link" data-nav="tracker">Manage &rarr;</button>
+              </div>
+              <div class="dash-status-bars" id="dash-status-bars">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
