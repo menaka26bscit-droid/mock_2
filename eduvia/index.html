@@ -527,10 +527,27 @@
                     <option value="2.8">Below 3.2</option>
                   </select>
                 </div>
+                <div class="form-group">
+                  <label for="wiz-major">Field of Study / Major</label>
+                  <input type="text" id="wiz-major" class="form-control" placeholder="e.g. Computer Science, Nursing" />
+                </div>
+                <div class="form-group">
+                  <label for="wiz-income">Annual Household Income (Optional)</label>
+                  <select id="wiz-income" class="form-control">
+                    <option value="unspecified">Prefer not to say</option>
+                    <option value="low">Under $35,000</option>
+                    <option value="mid">$35,000 – $75,000</option>
+                    <option value="high">Above $75,000</option>
+                  </select>
+                </div>
               </div>
               <label class="checkbox-row">
                 <input type="checkbox" id="wiz-financial-need" />
                 <span>I'm interested in need-based financial aid or income-qualified grants</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="wiz-first-gen" />
+                <span>I am a first-generation college student</span>
               </label>
             </div>
 
@@ -584,12 +601,14 @@
                   <strong id="wizard-results-value">$0</strong>
                 </div>
               </div>
+              <div id="wizard-summary-metrics" class="wiz-summary-strip"></div>
               <div id="wizard-results-list" class="wizard-results-list"></div>
             </div>
 
             <div class="wizard-footer">
               <button type="button" class="btn btn-secondary" id="wiz-prev-btn" hidden>Back</button>
               <div class="wizard-footer-right">
+                <button type="button" class="btn btn-secondary" id="wiz-save-top-btn" hidden>Save Top Matches</button>
                 <button type="button" class="btn btn-primary" id="wiz-next-btn">Continue</button>
                 <button type="button" class="btn btn-primary" id="wiz-finish-btn" hidden>Explore All Matches</button>
               </div>

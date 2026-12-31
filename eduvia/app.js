@@ -1012,7 +1012,10 @@
     document.getElementById('wiz-residency').value = p.residency;
     document.getElementById('wiz-campus').value = p.campus || 'off-campus';
     document.getElementById('wiz-gpa').value = String(p.gpa >= 3.7 ? '3.7' : p.gpa >= 3.2 ? '3.3' : '2.8');
+    document.getElementById('wiz-major').value = p.major || '';
+    document.getElementById('wiz-income').value = p.incomeRange || 'unspecified';
     document.getElementById('wiz-financial-need').checked = Boolean(p.financialNeed);
+    document.getElementById('wiz-first-gen').checked = Boolean(p.firstGen);
 
     document.querySelectorAll('input[name="priorities"]').forEach((cb) => {
       cb.checked = (p.priorities || []).includes(cb.value);
@@ -1027,7 +1030,10 @@
     state.profile.residency = document.getElementById('wiz-residency').value;
     state.profile.campus = document.getElementById('wiz-campus').value;
     state.profile.gpa = Number(document.getElementById('wiz-gpa').value);
-    state.profile.financialNeed = document.getElementById('wiz-financial-need').checked;
+    state.profile.major = document.getElementById('wiz-major').value.trim();
+    state.profile.incomeRange = document.getElementById('wiz-income').value;
+    state.profile.financialNeed = document.getElementById('wiz-financial-need').checked || state.profile.incomeRange === 'low';
+    state.profile.firstGen = document.getElementById('wiz-first-gen').checked;
     state.profile.priorities = Array.from(document.querySelectorAll('input[name="priorities"]:checked')).map((c) => c.value);
     saveState();
     renderSummary();
@@ -1048,22 +1054,39 @@
     });
 
     document.getElementById('wiz-prev-btn').hidden = step === 1;
+    document.getElementById('wiz-save-top-btn').hidden = step !== 4;
     document.getElementById('wiz-next-btn').hidden = step === 4;
     document.getElementById('wiz-finish-btn').hidden = step !== 4;
 
-    if (step === 4) renderWizardResults();
+    if (step === 4) {
+      renderWizardResults();
+      logActivity('profile', 'Completed eligibility check', `${state.profile.degree} · GPA ${state.profile.gpa}${state.profile.major ? ' · ' + state.profile.major : ''}`);
+    }
   }
 
   function renderWizardResults() {
-    const matches = BENEFITS
+    const allRanked = BENEFITS
       .map((b) => ({ ...b, match: computeMatch(b), dl: getDeadlineInfo(b.deadline) }))
-      .sort((a, b) => b.match - a.match || b.estimatedSavings - a.estimatedSavings)
-      .slice(0, 6);
+      .sort((a, b) => b.match - a.match || b.estimatedSavings - a.estimatedSavings);
+    const matches = allRanked.slice(0, 6);
 
-    const total = matches.filter((m) => m.match >= 75).reduce((s, m) => s + m.estimatedSavings, 0);
+    const eligibleCount = allRanked.filter((m) => m.match >= 65).length;
+    const highCount = allRanked.filter((m) => m.match >= 80).length;
+    const needCount = allRanked.filter((m) => m.needBased && m.match >= 65).length;
+    const total = allRanked.filter((m) => m.match >= 80).reduce((s, m) => s + m.estimatedSavings, 0);
+
     document.getElementById('wizard-results-value').textContent = formatMoney(total);
     document.getElementById('wizard-results-summary').textContent =
-      `We found ${matches.filter((m) => m.match >= 80).length} high-match opportunities tailored to your selections.`;
+      `We found ${highCount} high-match opportunities tailored to your entered student details.`;
+
+    const metricsEl = document.getElementById('wizard-summary-metrics');
+    if (metricsEl) {
+      metricsEl.innerHTML = `
+        <div class="wiz-metric-box"><strong>${eligibleCount}</strong><span>Eligible Benefits</span></div>
+        <div class="wiz-metric-box"><strong>${highCount}</strong><span>High Matches (80%+)</span></div>
+        <div class="wiz-metric-box"><strong>${needCount}</strong><span>Need-Based Matched</span></div>
+      `;
+    }
 
     const container = document.getElementById('wizard-results-list');
     container.innerHTML = matches.map((b) => `
@@ -1261,6 +1284,27 @@
         updateWizardUI();
       }
     });
+    document.getElementById('wiz-save-top-btn').addEventListener('click', () => {
+      const top = BENEFITS
+        .map((b) => ({ ...b, match: computeMatch(b) }))
+        .filter((b) => b.match >= 80 && !state.tracker[b.id])
+        .sort((a, b) => b.match - a.match)
+        .slice(0, 3);
+      if (top.length === 0) {
+        showToast('Your top matches are already saved in Progress');
+        return;
+      }
+      top.forEach((b) => {
+        state.tracker[b.id] = { status: 'saved', checks: [] };
+      });
+      logActivity('benefit', `Saved ${top.length} eligible matches`, 'Added from your Eligibility Check results');
+      saveState();
+      renderSummary();
+      renderHome();
+      renderBenefitsGrid();
+      showToast(`Saved ${top.length} top matches to Progress`);
+    });
+
     document.getElementById('wiz-finish-btn').addEventListener('click', () => {
       state.wizardStep = 1;
       state.filters.sort = 'match';
