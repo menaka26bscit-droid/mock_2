@@ -1474,8 +1474,43 @@ button, input, select { font-family: inherit; }
   color: var(--text-muted);
 }
 
-.doc-filter-tabs {
+.doc-progress-wrap {
+  margin-bottom: 14px;
+}
+
+.doc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 12px;
+}
+
+.doc-filter-tabs {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.doc-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.doc-status-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+.doc-status-badge.ready {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+.doc-status-badge.pending {
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .doc-card-head {

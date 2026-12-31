@@ -989,7 +989,17 @@
   function renderDocVault() {
     const list = document.getElementById('doc-vault-list');
     const prog = document.getElementById('doc-vault-progress');
-    prog.textContent = `${state.docVault.length}/${DOCUMENTS.length} ready`;
+    const readyCount = state.docVault.length;
+    const totalCount = DOCUMENTS.length || 1;
+    const pct = Math.round((readyCount / totalCount) * 100);
+
+    prog.textContent = `${readyCount}/${DOCUMENTS.length} ready`;
+    const pctEl = document.getElementById('doc-progress-pct');
+    const fillEl = document.getElementById('doc-progress-fill');
+    const lblEl = document.getElementById('doc-progress-label');
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    if (lblEl) lblEl.textContent = `${readyCount} of ${DOCUMENTS.length} documents prepared`;
 
     document.querySelectorAll('[data-dfilter]').forEach((tab) => {
       tab.classList.toggle('active', tab.getAttribute('data-dfilter') === state.docFilter);
@@ -1016,6 +1026,7 @@
             <span class="doc-card-head">
               <span class="check-title">${esc(doc.title)}</span>
               <span class="doc-req-badge ${doc.required ? 'required' : 'optional'}">${doc.required ? 'Core' : 'Situational'}</span>
+              <span class="doc-status-badge ${checked ? 'ready' : 'pending'}">${checked ? 'Ready' : 'To Prepare'}</span>
             </span>
             <span class="check-sub">${esc(doc.sub)}</span>
             <span class="doc-meta-row">
@@ -1328,7 +1339,7 @@
       });
     });
 
-    // Document filter tabs
+    // Document filter tabs & bulk checklist actions
     document.querySelectorAll('[data-dfilter]').forEach((tab) => {
       tab.addEventListener('click', () => {
         state.docFilter = tab.getAttribute('data-dfilter');
@@ -1336,6 +1347,31 @@
         saveState();
       });
     });
+
+    const markCoreBtn = document.getElementById('doc-mark-core-btn');
+    if (markCoreBtn) {
+      markCoreBtn.addEventListener('click', () => {
+        const set = new Set(state.docVault);
+        DOCUMENTS.filter((d) => d.required).forEach((d) => set.add(d.id));
+        state.docVault = Array.from(set);
+        logActivity('document', 'Marked core documents ready', 'All core verification documents checked off');
+        saveState();
+        renderDocVault();
+        renderHome();
+        showToast('All core documents marked ready');
+      });
+    }
+
+    const resetDocBtn = document.getElementById('doc-reset-btn');
+    if (resetDocBtn) {
+      resetDocBtn.addEventListener('click', () => {
+        state.docVault = [];
+        saveState();
+        renderDocVault();
+        renderHome();
+        showToast('Document checklist reset');
+      });
+    }
 
     // Wizard
     document.getElementById('wiz-next-btn').addEventListener('click', () => {

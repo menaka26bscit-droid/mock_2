@@ -675,10 +675,25 @@
               <span class="pill pill-indigo" id="doc-vault-progress">0/8 ready</span>
             </div>
             <p class="guide-card-desc">Check off documents you already have ready on your phone or laptop. Use the filters below to spot missing items.</p>
-            <div class="tracker-tabs doc-filter-tabs" role="tablist" aria-label="Filter documents">
-              <button type="button" class="tracker-tab active" data-dfilter="all">All Documents</button>
-              <button type="button" class="tracker-tab" data-dfilter="ready">Ready</button>
-              <button type="button" class="tracker-tab" data-dfilter="missing">Needed</button>
+            <div class="doc-progress-wrap">
+              <div class="overview-meter-top">
+                <span id="doc-progress-label">0 of 8 documents prepared</span>
+                <strong id="doc-progress-pct">0%</strong>
+              </div>
+              <div class="overview-meter" aria-hidden="true">
+                <div class="overview-meter-fill" id="doc-progress-fill"></div>
+              </div>
+            </div>
+            <div class="doc-toolbar">
+              <div class="tracker-tabs doc-filter-tabs" role="tablist" aria-label="Filter documents">
+                <button type="button" class="tracker-tab active" data-dfilter="all">All Documents</button>
+                <button type="button" class="tracker-tab" data-dfilter="ready">Ready</button>
+                <button type="button" class="tracker-tab" data-dfilter="missing">Needed</button>
+              </div>
+              <div class="doc-bulk-actions">
+                <button type="button" class="text-link" id="doc-mark-core-btn">Mark core ready</button>
+                <button type="button" class="text-link danger-link" id="doc-reset-btn">Reset</button>
+              </div>
             </div>
             <div id="doc-vault-list" class="checklist-group">
               <!-- Populated by JS -->
