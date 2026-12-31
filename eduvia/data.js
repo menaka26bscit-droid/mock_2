@@ -484,5 +484,131 @@ window.EDUVIA_BENEFITS = [
       'Upload receipts after the event for rapid reimbursement.'
     ],
     officialUrl: 'https://www.ieee.org/'
+  },
+  {
+    id: 'emergency-financial-aid',
+    title: 'Rapid Emergency Financial Assistance Fund',
+    provider: 'Student Care & Relief Office',
+    category: 'housing',
+    valueLabel: 'Up to $1,500',
+    estimatedSavings: 1500,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: true,
+    degrees: ['undergraduate', 'graduate', 'phd'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Financial Assistance', 'Emergency Aid', 'Confidential'],
+    summary: 'Non-repayable emergency grant for unexpected medical bills, essential travel, urgent housing costs, or sudden income loss.',
+    requirements: [
+      'Brief description of the financial situation',
+      'Active enrollment verification',
+      'Supporting invoice or receipt if available'
+    ],
+    steps: [
+      'Submit the confidential 5-minute relief request form.',
+      'A student care advisor reviews priority requests within 48 hours.',
+      'Approved funds are sent directly to your bank or student account.'
+    ],
+    officialUrl: 'https://studentaid.gov/'
+  },
+  {
+    id: 'academic-tutoring-support',
+    title: 'Free 1-on-1 Tutoring & Writing Center Support',
+    provider: 'Eduvia Learning Commons',
+    category: 'career',
+    valueLabel: '$600 / yr value',
+    estimatedSavings: 600,
+    deadline: 'Rolling',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: true,
+    needBased: false,
+    degrees: ['undergraduate', 'graduate', 'phd', 'highschool'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Educational Support', 'Tutoring', 'Instant'],
+    summary: 'Book unlimited drop-in coaching for math, coding, academic writing, exam prep, and research citations with certified peer mentors.',
+    requirements: [
+      'Active student email or campus single sign-on'
+    ],
+    steps: [
+      'Choose your subject and preferred session format (online or in-person).',
+      'Reserve a 30- or 60-minute coaching slot.',
+      'Upload draft notes or problem sets ahead of your session.'
+    ],
+    officialUrl: 'https://www.khanacademy.org/'
+  },
+  {
+    id: 'textbook-library-grant',
+    title: 'Textbook, Lab Fee & Study Materials Grant',
+    provider: 'Open Learning Student Fund',
+    category: 'scholarships',
+    valueLabel: '$450 / term',
+    estimatedSavings: 450,
+    deadline: '2027-01-28',
+    effort: 'Quick',
+    internationalEligible: true,
+    instantClaim: false,
+    needBased: true,
+    degrees: ['undergraduate', 'graduate', 'highschool'],
+    enrollments: ['full-time', 'part-time'],
+    minGpa: 0,
+    tags: ['Educational Support', 'Books & Labs', 'Need-Based'],
+    summary: 'Helps cover required course textbooks, digital access codes, lab manuals, and specialized calculators each semester.',
+    requirements: [
+      'Course syllabus or bookstore booklist',
+      'Enrollment confirmation for current term'
+    ],
+    steps: [
+      'List your required textbooks and estimated costs.',
+      'Submit the short semester materials form.',
+      'Use your bookstore voucher or direct reimbursement immediately.'
+    ],
+    officialUrl: 'https://openstax.org/'
+  }
+];
+
+window.EDUVIA_PILLARS = [
+  {
+    id: 'scholarships',
+    title: 'Scholarships',
+    accent: 'indigo',
+    filterCategory: 'scholarships',
+    description: 'Merit-based awards, renewable tuition scholarships, first-generation grants, and faculty-mentored research stipends.',
+    highlights: [
+      'Merit & need-based awards up to $4,000',
+      'Textbook, lab fee & study material grants',
+      'International-student-eligible opportunities'
+    ],
+    ctaLabel: 'Browse Scholarships'
+  },
+  {
+    id: 'financial-assistance',
+    title: 'Financial Assistance',
+    accent: 'emerald',
+    filterCategory: 'housing',
+    description: 'Direct financial relief for living expenses including emergency grants, meal & grocery vouchers, and rent or utility support.',
+    highlights: [
+      'Rapid emergency funds up to $1,500',
+      'Off-campus rent & utility micro-grants',
+      'Confidential campus meal & grocery aid'
+    ],
+    ctaLabel: 'Explore Financial Aid'
+  },
+  {
+    id: 'educational-support',
+    title: 'Educational Support',
+    accent: 'sky',
+    filterCategory: 'career',
+    description: 'Academic resources that help you succeed in class and beyond—from free tutoring and writing help to exam vouchers and travel grants.',
+    highlights: [
+      'Free 1-on-1 peer tutoring & writing coaching',
+      'Certification exam & conference travel grants',
+      'Student software packs & cloud credits'
+    ],
+    ctaLabel: 'View Support Programs'
   }
 ];

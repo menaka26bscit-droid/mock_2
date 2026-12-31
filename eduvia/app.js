@@ -17,6 +17,7 @@
   const BENEFITS = window.EDUVIA_BENEFITS || [];
   const DOCUMENTS = window.EDUVIA_DOCUMENTS || [];
   const UPDATES = window.EDUVIA_UPDATES || [];
+  const PILLARS = window.EDUVIA_PILLARS || [];
 
   const DEFAULT_STATE = {
     theme: 'light',
@@ -483,6 +484,47 @@
     });
   }
 
+  function renderPillars() {
+    const grid = document.getElementById('benefits-pillars-grid');
+    if (!grid || !PILLARS.length) return;
+    const badgeMap = { indigo: 'pill-indigo', emerald: 'pill-emerald', sky: 'pill-indigo' };
+
+    grid.innerHTML = PILLARS.map((p) => {
+      const count = BENEFITS.filter((b) =>
+        p.id === 'educational-support'
+          ? (b.category === 'career' || b.category === 'tech')
+          : b.category === p.filterCategory
+      ).length;
+      return `
+        <article class="pillar-card accent-${esc(p.accent)}">
+          <div class="pillar-card-top">
+            <h3>${esc(p.title)}</h3>
+            <span class="pill ${badgeMap[p.accent] || 'pill-indigo'}">${count} programs</span>
+          </div>
+          <p class="pillar-desc">${esc(p.description)}</p>
+          <ul class="pillar-list">
+            ${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}
+          </ul>
+          <button type="button" class="btn btn-secondary btn-sm pillar-btn" data-pillar-cat="${esc(p.filterCategory)}">
+            ${esc(p.ctaLabel)} &rarr;
+          </button>
+        </article>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-pillar-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filters.category = btn.getAttribute('data-pillar-cat');
+        state.filters.search = '';
+        document.getElementById('search-input').value = '';
+        renderCategoryChips();
+        renderBenefitsGrid();
+        saveState();
+        const catalog = document.querySelector('.catalog-section');
+        if (catalog) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
   // ---------- Categories & Discover Grid ----------
   function renderCategoryChips() {
     const container = document.getElementById('category-chips');
@@ -640,6 +682,7 @@
     state.filters = { category: 'all', search: '', sort: state.filters.sort, quick: [] };
     document.getElementById('search-input').value = '';
     renderCategoryChips();
+    renderPillars();
     renderBenefitsGrid();
     saveState();
   }
@@ -1722,6 +1765,7 @@
     renderSummary();
     renderHome();
     renderCategoryChips();
+    renderPillars();
     renderBenefitsGrid();
     renderDocVault();
     renderActivities();
