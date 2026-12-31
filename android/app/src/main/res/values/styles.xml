@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/eduvia_primary</item>
+        <item name="android:colorPrimaryDark">@color/eduvia_primary_dark</item>
+        <item name="android:windowBackground">@color/eduvia_bg</item>
+        <item name="android:statusBarColor">@color/eduvia_primary_dark</item>
+        <item name="android:navigationBarColor">@color/eduvia_bg</item>
+    </style>
+</resources>
