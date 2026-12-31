@@ -68,6 +68,8 @@
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(storeName, txMode);
+          tx.onerror = () => resolve(null);
+          tx.onabort = () => resolve(null);
           const store = tx.objectStore(storeName);
           const req = operation(store);
           req.onsuccess = () => resolve(req.result);

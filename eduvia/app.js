@@ -68,25 +68,32 @@
   let activeBenefitId = null;
 
   // ---------- Utilities ----------
+  function deepClone(obj) {
+    if (typeof structuredClone === 'function') {
+      try { return structuredClone(obj); } catch { /* fallback below */ }
+    }
+    return JSON.parse(JSON.stringify(obj));
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(DEFAULT_STATE);
+      if (!raw) return deepClone(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
       return {
-        ...structuredClone(DEFAULT_STATE),
+        ...deepClone(DEFAULT_STATE),
         ...parsed,
         profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
         filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) },
-        tracker: parsed.tracker || structuredClone(DEFAULT_STATE.tracker),
-        activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_STATE.activities),
+        tracker: parsed.tracker || deepClone(DEFAULT_STATE.tracker),
+        activities: Array.isArray(parsed.activities) ? parsed.activities : deepClone(DEFAULT_STATE.activities),
         dismissedUpdates: Array.isArray(parsed.dismissedUpdates) ? parsed.dismissedUpdates : [],
         bookmarkedUpdates: Array.isArray(parsed.bookmarkedUpdates) ? parsed.bookmarkedUpdates : [],
         readNotifications: Array.isArray(parsed.readNotifications) ? parsed.readNotifications : [],
         docVault: Array.isArray(parsed.docVault) ? parsed.docVault : [...DEFAULT_STATE.docVault]
       };
     } catch {
-      return structuredClone(DEFAULT_STATE);
+      return deepClone(DEFAULT_STATE);
     }
   }
 
@@ -1945,7 +1952,7 @@
     document.getElementById('reset-demo-btn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
       if (window.EduviaDB) window.EduviaDB.clearAll();
-      state = structuredClone(DEFAULT_STATE);
+      state = deepClone(DEFAULT_STATE);
       applyTheme(state.theme);
       renderSummary();
       renderCategoryChips();
