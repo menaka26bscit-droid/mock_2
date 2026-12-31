@@ -49,6 +49,7 @@
     quizBest: 0,
     dismissedUpdates: [],
     bookmarkedUpdates: [],
+    readNotifications: [],
     filters: {
       category: 'all',
       search: '',
@@ -81,6 +82,7 @@
         activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_STATE.activities),
         dismissedUpdates: Array.isArray(parsed.dismissedUpdates) ? parsed.dismissedUpdates : [],
         bookmarkedUpdates: Array.isArray(parsed.bookmarkedUpdates) ? parsed.bookmarkedUpdates : [],
+        readNotifications: Array.isArray(parsed.readNotifications) ? parsed.readNotifications : [],
         docVault: Array.isArray(parsed.docVault) ? parsed.docVault : [...DEFAULT_STATE.docVault]
       };
     } catch {
@@ -1986,6 +1988,7 @@
         closeDetailDrawer();
         closeProfileModal();
         closeAssistant();
+        closeNotifications();
       }
     });
   }
@@ -2583,15 +2586,182 @@
     });
   }
 
+  // ---------- Notifications ----------
+  let notifFilter = 'all';
+
+  function getNotifications() {
+    const items = [];
+    UPDATES.forEach((u) => {
+      items.push({
+        id: 'upd-' + u.id,
+        kind: u.type === 'new' ? 'new' : u.type === 'urgent' || u.type === 'reminder' ? 'reminder' : 'update',
+        badge: u.badge,
+        title: u.title,
+        detail: u.detail,
+        time: u.date,
+        benefitId: u.benefitId,
+        navTarget: u.navTarget
+      });
+    });
+
+    BENEFITS.forEach((b) => {
+      const dl = getDeadlineInfo(b.deadline);
+      if (dl.urgent) {
+        items.push({
+          id: 'dl-' + b.id,
+          kind: 'reminder',
+          badge: 'Deadline',
+          title: `${b.title} (${dl.text})`,
+          detail: `Value: ${b.valueLabel}. Check your required documents before the closing date.`,
+          time: dl.text,
+          benefitId: b.id
+        });
+      }
+    });
+
+    items.push({
+      id: 'new-emergency-aid',
+      kind: 'new',
+      badge: 'New Benefit',
+      title: 'Rapid Emergency Financial Assistance Fund added',
+      detail: 'Non-repayable support up to $1,500 is now available in Food & Housing.',
+      time: 'Just added',
+      benefitId: 'emergency-financial-aid'
+    });
+
+    return items;
+  }
+
+  function updateNotifBadge() {
+    const all = getNotifications();
+    const unread = all.filter((n) => !state.readNotifications.includes(n.id)).length;
+    const badge = document.getElementById('notif-badge');
+    if (!badge) return;
+    badge.textContent = unread;
+    badge.hidden = unread === 0;
+  }
+
+  function renderNotifications() {
+    const list = document.getElementById('notifications-list');
+    const sub = document.getElementById('notifications-sub');
+    if (!list) return;
+
+    const all = getNotifications();
+    const unreadCount = all.filter((n) => !state.readNotifications.includes(n.id)).length;
+    if (sub) sub.textContent = unreadCount ? `${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}` : 'You are all caught up!';
+
+    document.querySelectorAll('[data-nfilter]').forEach((tab) => {
+      tab.classList.toggle('active', tab.getAttribute('data-nfilter') === notifFilter);
+    });
+
+    const filtered = all.filter((n) => {
+      const isUnread = !state.readNotifications.includes(n.id);
+      if (notifFilter === 'unread') return isUnread;
+      if (notifFilter === 'reminder') return n.kind === 'reminder';
+      if (notifFilter === 'new') return n.kind === 'new';
+      return true;
+    });
+
+    const badgeMap = { Deadline: 'pill-rose', Urgent: 'pill-rose', New: 'pill-emerald', 'New Benefit': 'pill-emerald', Reminder: 'pill-amber', Tip: 'pill-indigo' };
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<p class="dash-benefit-meta" style="padding: 18px 4px; text-align:center;">No notifications in this filter.</p>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((n) => {
+      const isUnread = !state.readNotifications.includes(n.id);
+      return `
+        <article class="notif-item ${isUnread ? 'unread' : ''}" data-notif-id="${esc(n.id)}" data-notif-benefit="${esc(n.benefitId || '')}" data-notif-nav="${esc(n.navTarget || '')}" tabindex="0" role="button">
+          <div class="notif-item-top">
+            <span class="pill ${badgeMap[n.badge] || 'pill-indigo'}">${esc(n.badge)}</span>
+            <span class="notif-item-right">
+              <span class="update-date">${esc(n.time)}</span>
+              ${isUnread ? '<span class="notif-unread-dot" aria-label="Unread"></span>' : ''}
+            </span>
+          </div>
+          <h4>${esc(n.title)}</h4>
+          <p>${esc(n.detail)}</p>
+        </article>`;
+    }).join('');
+
+    list.querySelectorAll('[data-notif-id]').forEach((card) => {
+      const openItem = () => {
+        const id = card.getAttribute('data-notif-id');
+        if (!state.readNotifications.includes(id)) {
+          state.readNotifications.push(id);
+          saveState();
+          updateNotifBadge();
+        }
+        closeNotifications();
+        const bid = card.getAttribute('data-notif-benefit');
+        const nav = card.getAttribute('data-notif-nav');
+        if (bid) openBenefitDetail(bid);
+        else if (nav) switchView(nav);
+      };
+      card.addEventListener('click', openItem);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openItem();
+        }
+      });
+    });
+  }
+
+  function openNotifications() {
+    renderNotifications();
+    document.getElementById('notifications-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeNotifications() {
+    const el = document.getElementById('notifications-overlay');
+    if (el) el.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function bindNotifications() {
+    const openBtn = document.getElementById('open-notifications-btn');
+    const closeBtn = document.getElementById('notifications-close');
+    const overlay = document.getElementById('notifications-overlay');
+    const markAll = document.getElementById('notif-mark-all-btn');
+
+    if (openBtn) openBtn.addEventListener('click', openNotifications);
+    if (closeBtn) closeBtn.addEventListener('click', closeNotifications);
+    if (overlay) {
+      overlay.addEventListener('click', (e) => {
+        if (e.target.id === 'notifications-overlay') closeNotifications();
+      });
+    }
+    if (markAll) {
+      markAll.addEventListener('click', () => {
+        state.readNotifications = getNotifications().map((n) => n.id);
+        saveState();
+        updateNotifBadge();
+        renderNotifications();
+        showToast('All notifications marked read');
+      });
+    }
+    document.querySelectorAll('[data-nfilter]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        notifFilter = tab.getAttribute('data-nfilter');
+        renderNotifications();
+      });
+    });
+  }
+
   // ---------- Init ----------
   function init() {
     applyTheme(state.theme);
     bindEvents();
     bindAuth();
     bindRegistration();
+    bindNotifications();
     populateGuidePicker();
     renderQuiz();
     updateAuthHeader();
+    updateNotifBadge();
     renderSummary();
     renderHome();
     renderCategoryChips();
