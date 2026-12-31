@@ -18,6 +18,7 @@
   const DOCUMENTS = window.EDUVIA_DOCUMENTS || [];
   const UPDATES = window.EDUVIA_UPDATES || [];
   const PILLARS = window.EDUVIA_PILLARS || [];
+  const QUIZ = window.EDUVIA_QUIZ || [];
 
   const DEFAULT_STATE = {
     theme: 'light',
@@ -45,6 +46,7 @@
       { id: 'act-4', type: 'profile', title: 'Student profile verified', detail: 'Match scores updated for Undergraduate · Full-time', time: '3 days ago' }
     ],
     docVault: ['edu-email', 'student-id'],
+    quizBest: 0,
     dismissedUpdates: [],
     filters: {
       category: 'all',
@@ -2060,6 +2062,100 @@
     });
   }
 
+  // ---------- Interactive Awareness Quiz ----------
+  let quizIndex = 0;
+  let quizScore = 0;
+  let quizAnswered = false;
+
+  function renderQuiz() {
+    const body = document.getElementById('quiz-body');
+    const fill = document.getElementById('quiz-progress-fill');
+    const bestEl = document.getElementById('quiz-best-score');
+    if (!body || !QUIZ.length) return;
+
+    if (bestEl) bestEl.textContent = `${state.quizBest || 0}/${QUIZ.length}`;
+
+    if (quizIndex >= QUIZ.length) {
+      if (fill) fill.style.width = '100%';
+      const badge = quizScore === QUIZ.length
+        ? 'Eduvia Champion'
+        : quizScore >= 4
+          ? 'Smart Scholar'
+          : 'Benefits Explorer';
+      body.innerHTML = `
+        <div class="quiz-summary">
+          <span class="pill pill-emerald" style="margin-bottom:10px;">${badge}</span>
+          <h4>You scored ${quizScore} out of ${QUIZ.length}!</h4>
+          <p>Great job strengthening your student benefits awareness. Revisit your Student Benefits and Document Checklist anytime to claim what you qualify for.</p>
+          <div class="register-success-actions">
+            <button type="button" class="btn btn-secondary" id="quiz-retake-btn">Retake Quiz</button>
+            <button type="button" class="btn btn-primary" data-quiz-explore="discover">Explore Benefits</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('quiz-retake-btn').addEventListener('click', () => {
+        quizIndex = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        renderQuiz();
+      });
+      body.querySelector('[data-quiz-explore]').addEventListener('click', () => switchView('discover'));
+      return;
+    }
+
+    const item = QUIZ[quizIndex];
+    if (fill) fill.style.width = `${Math.round((quizIndex / QUIZ.length) * 100)}%`;
+
+    body.innerHTML = `
+      <div class="quiz-q-meta">Question ${quizIndex + 1} of ${QUIZ.length} &middot; Score: ${quizScore}</div>
+      <p class="quiz-question">${esc(item.q)}</p>
+      <div class="quiz-options">
+        ${item.options.map((opt, idx) => `<button type="button" class="quiz-opt" data-qopt="${idx}">${esc(opt)}</button>`).join('')}
+      </div>
+      <div id="quiz-feedback-wrap"></div>
+      <div class="quiz-actions" id="quiz-next-wrap" hidden>
+        <button type="button" class="btn btn-primary btn-sm" id="quiz-next-btn">${quizIndex + 1 === QUIZ.length ? 'See Results' : 'Next Question &rarr;'}</button>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-qopt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const chosen = Number(btn.getAttribute('data-qopt'));
+        const isRight = chosen === item.answer;
+        if (isRight) quizScore += 1;
+
+        body.querySelectorAll('[data-qopt]').forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.answer) b.classList.add('correct');
+          else if (i === chosen && !isRight) b.classList.add('wrong');
+        });
+
+        document.getElementById('quiz-feedback-wrap').innerHTML = `
+          <div class="quiz-feedback">
+            <strong>${isRight ? 'Correct!' : 'Good try!'}</strong> ${esc(item.fact)}
+          </div>`;
+
+        const nextWrap = document.getElementById('quiz-next-wrap');
+        nextWrap.hidden = false;
+        document.getElementById('quiz-next-btn').addEventListener('click', () => {
+          quizIndex += 1;
+          quizAnswered = false;
+          if (quizIndex >= QUIZ.length) {
+            if (quizScore > (state.quizBest || 0)) {
+              state.quizBest = quizScore;
+            }
+            logActivity('profile', `Completed Awareness Quiz (${quizScore}/${QUIZ.length})`, 'Student benefits & educational awareness activity');
+            saveState();
+            renderActivities();
+          }
+          renderQuiz();
+        });
+      });
+    });
+  }
+
   // ---------- Init ----------
   function init() {
     applyTheme(state.theme);
@@ -2067,6 +2163,7 @@
     bindAuth();
     bindRegistration();
     populateGuidePicker();
+    renderQuiz();
     updateAuthHeader();
     renderSummary();
     renderHome();

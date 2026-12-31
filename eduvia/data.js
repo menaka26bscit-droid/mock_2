@@ -670,3 +670,72 @@ window.EDUVIA_PILLARS = [
     ctaLabel: 'View Support Programs'
   }
 ];
+
+window.EDUVIA_QUIZ = [
+  {
+    q: 'Which credential unlocks instant approval for most software packs and campus transit discounts?',
+    options: [
+      'A personal social media profile',
+      'Your verified .edu academic email address',
+      'A paid credit card statement',
+      'A graduation diploma'
+    ],
+    answer: 1,
+    fact: 'Most developer packs, productivity suites, and transit portals verify active student status instantly via your .edu email domain.'
+  },
+  {
+    q: 'Can you combine ("stack") multiple student benefits like a meal subsidy, transit pass, and cloud credits at the same time?',
+    options: [
+      'No — students may only claim one benefit per year',
+      'Only if you are a doctoral student',
+      'Yes — most non-conflicting benefits can be stacked together',
+      'Only during summer break'
+    ],
+    answer: 2,
+    fact: 'Stacking is one of the best ways to maximize savings: transit passes, software tools, tutoring, and scholarships rarely conflict with one another.'
+  },
+  {
+    q: 'Which document is most commonly requested to verify your current semester enrollment for scholarships and housing grants?',
+    options: [
+      'Enrollment Verification Letter from the registrar',
+      'Library overdue notice',
+      'Cafeteria receipt',
+      'Gym locker key'
+    ],
+    answer: 0,
+    fact: 'Keeping a PDF copy of your Enrollment Verification Letter (under 2 MB) in your Document Vault speeds up nearly every scholarship and aid application.'
+  },
+  {
+    q: 'Are international students eligible for any student benefits on Eduvia?',
+    options: [
+      'No, international students are excluded from all benefits',
+      'Yes — many scholarships, tech packs, transit, and wellness programs accept visa holders',
+      'Only for bike-share discounts',
+      'Only after completing 4 years'
+    ],
+    answer: 1,
+    fact: 'Use the "International Eligible" quick filter on the Student Benefits page to immediately highlight programs open to F-1, J-1, and other visa holders.'
+  },
+  {
+    q: 'When should you submit applications for rolling-review grants and emergency aid?',
+    options: [
+      'After the deadline has passed',
+      'As early as possible before funds are allocated',
+      'Only on the final night at 11:59 PM',
+      'They do not accept applications'
+    ],
+    answer: 1,
+    fact: 'Rolling grants are often reviewed in the order received, so applying early with prepared documents improves your chances significantly.'
+  },
+  {
+    q: 'Do you usually need to repay emergency financial assistance grants provided by student care funds?',
+    options: [
+      'Yes, with high monthly interest',
+      'Only after 30 days',
+      'No — approved emergency grants are typically non-repayable',
+      'You must pay double next semester'
+    ],
+    answer: 2,
+    fact: 'Unlike student loans, most campus emergency micro-grants are non-repayable funds designed to help you stay enrolled during unexpected hardships.'
+  }
+];

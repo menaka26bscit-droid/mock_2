@@ -1003,11 +1003,38 @@
       <div class="container section-pad">
         <div class="section-header row-between">
           <div>
-            <span class="eyebrow-tag">Recent Updates</span>
-            <h2 id="activities-heading">Activities</h2>
-            <p>A timeline of your saved benefits, checklist updates, document progress, and profile changes.</p>
+            <span class="eyebrow-tag">Learn &amp; Engage</span>
+            <h2 id="activities-heading">Activities &amp; Awareness Quiz</h2>
+            <p>Test your student benefits knowledge with a quick interactive quiz and review your recent Eduvia timeline.</p>
           </div>
           <button type="button" class="btn btn-secondary" data-nav="discover">Browse Benefits</button>
+        </div>
+
+        <!-- Interactive Learning Activity: Student Benefits Awareness Quiz -->
+        <article class="quiz-card" id="quiz-card" aria-labelledby="quiz-heading">
+          <div class="quiz-head">
+            <div>
+              <span class="pill pill-indigo">Interactive Learning Activity</span>
+              <h3 id="quiz-heading">Student Benefits Awareness Quiz</h3>
+              <p class="quiz-sub">6 quick questions to help you discover more aid, avoid missed deadlines, and prepare smarter.</p>
+            </div>
+            <div class="quiz-score-box">
+              <span>Best Score</span>
+              <strong id="quiz-best-score">0/6</strong>
+            </div>
+          </div>
+
+          <div class="quiz-progress-bar" aria-hidden="true">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+
+          <div id="quiz-body" class="quiz-body">
+            <!-- Populated by JS -->
+          </div>
+        </article>
+
+        <div class="activities-subhead">
+          <h3>Your Recent Activity</h3>
         </div>
 
         <div class="tracker-tabs" role="tablist" aria-label="Filter activities">
