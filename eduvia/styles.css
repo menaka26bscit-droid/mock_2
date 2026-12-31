@@ -2637,7 +2637,24 @@ button, input, select { font-family: inherit; }
   .quiz-options { grid-template-columns: repeat(2, 1fr); }
 }
 
+.quiz-instructions {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.quiz-instructions strong {
+  color: var(--primary-ink);
+}
+
 .quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
@@ -2648,6 +2665,27 @@ button, input, select { font-family: inherit; }
   font-weight: 500;
   cursor: pointer;
   transition: all var(--transition);
+}
+.quiz-opt-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.quiz-opt.correct .quiz-opt-letter {
+  background: var(--emerald);
+  color: #fff;
+}
+.quiz-opt.wrong .quiz-opt-letter {
+  background: var(--rose);
+  color: #fff;
 }
 .quiz-opt:hover:not(:disabled) {
   border-color: var(--primary);

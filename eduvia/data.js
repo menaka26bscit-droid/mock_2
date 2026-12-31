@@ -737,5 +737,27 @@ window.EDUVIA_QUIZ = [
     ],
     answer: 2,
     fact: 'Unlike student loans, most campus emergency micro-grants are non-repayable funds designed to help you stay enrolled during unexpected hardships.'
+  },
+  {
+    q: 'What is the smartest first step before filling out a scholarship application form?',
+    options: [
+      'Guess your GPA and submit quickly',
+      'Review the eligibility criteria and gather required documents first',
+      'Leave the personal statement blank',
+      'Wait until the application portal closes'
+    ],
+    answer: 1,
+    fact: 'Checking eligibility first and keeping your transcript, enrollment letter, and ID ready saves time and prevents incomplete submissions.'
+  },
+  {
+    q: 'Which campus resource helps students improve essays, coding skills, and exam preparation for free?',
+    options: [
+      'Campus Tutoring & Writing Center',
+      'Paid private exam agencies only',
+      'Parking enforcement office',
+      'Bookstore gift shop'
+    ],
+    answer: 0,
+    fact: 'Free 1-on-1 peer tutoring and writing coaching can boost both your grades and scholarship essay quality at zero cost.'
   }
 ];

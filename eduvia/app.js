@@ -2110,7 +2110,7 @@
       <div class="quiz-q-meta">Question ${quizIndex + 1} of ${QUIZ.length} &middot; Score: ${quizScore}</div>
       <p class="quiz-question">${esc(item.q)}</p>
       <div class="quiz-options">
-        ${item.options.map((opt, idx) => `<button type="button" class="quiz-opt" data-qopt="${idx}">${esc(opt)}</button>`).join('')}
+        ${item.options.map((opt, idx) => `<button type="button" class="quiz-opt" data-qopt="${idx}"><span class="quiz-opt-letter" aria-hidden="true">${String.fromCharCode(65 + idx)}</span><span>${esc(opt)}</span></button>`).join('')}
       </div>
       <div id="quiz-feedback-wrap"></div>
       <div class="quiz-actions" id="quiz-next-wrap" hidden>
