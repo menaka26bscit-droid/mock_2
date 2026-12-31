@@ -3946,6 +3946,70 @@ body.splash-active {
   }
 }
 
+/* ==================== Mobile & Safe-Area Polish ==================== */
+html, body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+}
+
+.mobile-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 420px) {
+  .container {
+    padding: 0 14px;
+  }
+  .header-actions {
+    gap: 5px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .profile-btn {
+    padding: 2px;
+  }
+  .avatar-chip {
+    width: 28px;
+    height: 28px;
+    font-size: 0.72rem;
+  }
+  .hero-title {
+    font-size: 1.65rem;
+  }
+  .home-title {
+    font-size: 1.55rem;
+  }
+  .home-nav-card {
+    padding: 16px;
+  }
+  .dash-kpi-grid,
+  .tracker-stats-grid,
+  .detail-kv-grid,
+  .quiz-results-metrics,
+  .wiz-summary-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .quiz-results-metrics,
+  .wiz-summary-strip {
+    grid-template-columns: 1fr;
+  }
+  .drawer-footer {
+    flex-direction: column;
+  }
+  .btn {
+    min-height: 44px;
+  }
+}
+
 /* ==================== Final Polish & Smooth Transitions ==================== */
 .view.active {
   animation: viewEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
