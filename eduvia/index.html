@@ -78,6 +78,7 @@
         <button class="nav-link" data-nav="eligibility" type="button">Eligibility</button>
         <button class="nav-link" data-nav="guides" type="button">Documents</button>
         <button class="nav-link" data-nav="activities" type="button">Activities</button>
+        <button class="nav-link" data-nav="saved" type="button">Saved</button>
         <button class="nav-link" data-nav="tracker" type="button">
           Progress
           <span class="nav-badge" id="nav-tracker-count" hidden>0</span>
@@ -322,7 +323,7 @@
                   <h3>Saved Bookmarks</h3>
                   <p id="dash-bookmarks-sub">Useful benefits &amp; saved updates</p>
                 </div>
-                <button type="button" class="text-link" id="dash-view-saved-btn">Filter saved &rarr;</button>
+                <button type="button" class="text-link" data-nav="saved" id="dash-view-saved-btn">View all &rarr;</button>
               </div>
               <div class="dash-bookmarks-list" id="dash-bookmarks-list">
                 <!-- Populated by JS -->
@@ -1015,6 +1016,51 @@
                 <button type="button" class="btn btn-primary" data-nav="discover">Explore Student Benefits</button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SAVED ITEMS ==================== -->
+    <section id="view-saved" class="view" aria-labelledby="saved-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header row-between">
+          <div>
+            <span class="eyebrow-tag">Bookmarks</span>
+            <h2 id="saved-heading">Saved Items</h2>
+            <p>Quickly access all your bookmarked student benefits and important updates in one organized place.</p>
+          </div>
+          <div class="dash-head-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="saved-clear-all-btn" hidden>Clear All</button>
+            <button type="button" class="btn btn-primary btn-sm" data-nav="discover">+ Browse Benefits</button>
+          </div>
+        </div>
+
+        <div class="tracker-stats-grid" id="saved-stats-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="tracker-tabs" role="tablist" aria-label="Filter saved items">
+          <button type="button" class="tracker-tab active" data-sfilter="all">All Saved</button>
+          <button type="button" class="tracker-tab" data-sfilter="benefit">Benefits</button>
+          <button type="button" class="tracker-tab" data-sfilter="update">Updates &amp; Info</button>
+        </div>
+
+        <div id="saved-items-grid" class="saved-items-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="empty-state" id="saved-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <h3>No saved items yet</h3>
+          <p>Tap the bookmark icon on any benefit or important update to save it here for quick access.</p>
+          <div class="register-success-actions">
+            <button type="button" class="btn btn-secondary" data-nav="dashboard">View Updates</button>
+            <button type="button" class="btn btn-primary" data-nav="discover">Browse Benefits</button>
           </div>
         </div>
       </div>

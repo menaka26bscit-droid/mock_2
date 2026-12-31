@@ -58,6 +58,7 @@
     trackerTab: 'all',
     activityFilter: 'all',
     docFilter: 'all',
+    savedFilter: 'all',
     activeView: 'home',
     wizardStep: 1
   };
@@ -228,6 +229,7 @@
     });
     if (viewId === 'home') renderHome();
     if (viewId === 'dashboard') renderDashboard();
+    if (viewId === 'saved') renderSavedItems();
     if (viewId === 'tracker') renderTracker();
     if (viewId === 'guides') renderDocVault();
     if (viewId === 'activities') renderActivities();
@@ -558,6 +560,126 @@
         </div>
       `;
     }).join('');
+  }
+
+  function renderSavedItems() {
+    const grid = document.getElementById('saved-items-grid');
+    const empty = document.getElementById('saved-empty');
+    const statsEl = document.getElementById('saved-stats-grid');
+    const clearBtn = document.getElementById('saved-clear-all-btn');
+    if (!grid || !empty || !statsEl) return;
+
+    const bmBenefits = Object.keys(state.tracker)
+      .map((id) => BENEFITS.find((b) => b.id === id))
+      .filter(Boolean)
+      .map((b) => ({
+        kind: 'benefit',
+        id: b.id,
+        title: b.title,
+        provider: b.provider,
+        badge: getCategoryLabel(b.category),
+        badgeClass: 'pill-indigo',
+        meta: `${b.valueLabel} · ${getDeadlineInfo(b.deadline).text}`,
+        desc: b.summary,
+        value: b.estimatedSavings
+      }));
+
+    const bmUpdates = state.bookmarkedUpdates
+      .map((id) => UPDATES.find((u) => u.id === id))
+      .filter(Boolean)
+      .map((u) => ({
+        kind: 'update',
+        id: u.id,
+        title: u.title,
+        provider: 'Important Update',
+        badge: u.badge,
+        badgeClass: 'pill-amber',
+        meta: u.date,
+        desc: u.detail,
+        benefitId: u.benefitId,
+        navTarget: u.navTarget,
+        value: 0
+      }));
+
+    const all = [...bmUpdates, ...bmBenefits];
+    const totalSavedValue = bmBenefits.reduce((sum, b) => sum + b.value, 0);
+
+    if (clearBtn) clearBtn.hidden = all.length === 0;
+
+    statsEl.innerHTML = `
+      <div class="stat-tile">
+        <div class="stat-tile-label">Total Saved</div>
+        <div class="stat-tile-num">${all.length}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-label">Saved Benefits</div>
+        <div class="stat-tile-num" style="color: var(--primary)">${bmBenefits.length}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-label">Saved Updates</div>
+        <div class="stat-tile-num" style="color: var(--amber)">${bmUpdates.length}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-tile-label">Saved Value</div>
+        <div class="stat-tile-num" style="color: var(--emerald)">${formatMoney(totalSavedValue)}</div>
+      </div>
+    `;
+
+    document.querySelectorAll('[data-sfilter]').forEach((tab) => {
+      tab.classList.toggle('active', tab.getAttribute('data-sfilter') === state.savedFilter);
+    });
+
+    const filtered = state.savedFilter === 'all'
+      ? all
+      : all.filter((item) => item.kind === state.savedFilter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      empty.hidden = false;
+      return;
+    }
+
+    empty.hidden = true;
+    grid.innerHTML = filtered.map((item) => `
+      <article class="saved-item-card">
+        <div class="saved-item-top">
+          <span class="pill ${item.badgeClass}">${esc(item.badge)}</span>
+          <span class="saved-item-meta">${esc(item.kind === 'benefit' ? 'Benefit' : 'Update')}</span>
+        </div>
+        <h4>${esc(item.title)}</h4>
+        <p class="saved-item-meta">${esc(item.provider)} &middot; ${esc(item.meta)}</p>
+        <p class="saved-item-desc">${esc(item.desc)}</p>
+        <div class="saved-item-footer">
+          <button type="button" class="btn btn-primary btn-sm" data-sv-open-kind="${item.kind}" data-sv-open-id="${esc(item.benefitId || item.id)}" data-sv-open-nav="${esc(item.navTarget || '')}">Open</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-sv-rem-kind="${item.kind}" data-sv-rem-id="${esc(item.id)}">Remove</button>
+        </div>
+      </article>
+    `).join('');
+
+    grid.querySelectorAll('[data-sv-open-kind]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.getAttribute('data-sv-open-kind');
+        const id = btn.getAttribute('data-sv-open-id');
+        const nav = btn.getAttribute('data-sv-open-nav');
+        if (kind === 'benefit' || (id && BENEFITS.some((b) => b.id === id))) openBenefitDetail(id);
+        else if (nav) switchView(nav);
+      });
+    });
+
+    grid.querySelectorAll('[data-sv-rem-kind]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.getAttribute('data-sv-rem-kind');
+        const id = btn.getAttribute('data-sv-rem-id');
+        if (kind === 'benefit') {
+          toggleSaveBenefit(id);
+        } else {
+          state.bookmarkedUpdates = state.bookmarkedUpdates.filter((x) => x !== id);
+          saveState();
+          showToast('Removed saved update');
+        }
+        renderSavedItems();
+      });
+    });
   }
 
   function renderActivities() {
@@ -1802,13 +1924,28 @@
 
     const dashViewSaved = document.getElementById('dash-view-saved-btn');
     if (dashViewSaved) {
-      dashViewSaved.addEventListener('click', () => {
-        state.filters.category = 'all';
-        state.filters.quick = ['saved'];
-        renderCategoryChips();
-        renderBenefitsGrid();
+      dashViewSaved.addEventListener('click', () => switchView('saved'));
+    }
+
+    document.querySelectorAll('[data-sfilter]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.savedFilter = tab.getAttribute('data-sfilter');
+        renderSavedItems();
         saveState();
-        switchView('discover');
+      });
+    });
+
+    const savedClearBtn = document.getElementById('saved-clear-all-btn');
+    if (savedClearBtn) {
+      savedClearBtn.addEventListener('click', () => {
+        state.tracker = {};
+        state.bookmarkedUpdates = [];
+        saveState();
+        renderSummary();
+        renderHome();
+        renderBenefitsGrid();
+        renderSavedItems();
+        showToast('Cleared all saved items');
       });
     }
 
