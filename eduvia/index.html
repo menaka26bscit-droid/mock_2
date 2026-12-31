@@ -128,6 +128,33 @@
           </div>
         </div>
 
+        <!-- Quick Keyword Search -->
+        <form class="home-search-bar" id="home-search-form" role="search" aria-label="Search student benefits">
+          <div class="search-field">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="home-search-input"
+              class="search-input"
+              placeholder="Find benefits by keyword (e.g. scholarship, laptop, transit, tutoring)..."
+              aria-label="Search student benefits by keyword"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        </form>
+        <div class="keyword-chips" aria-label="Popular search keywords">
+          <span class="keyword-label">Popular:</span>
+          <button type="button" class="chip-sm" data-keyword="scholarship">Scholarship</button>
+          <button type="button" class="chip-sm" data-keyword="laptop">Laptop</button>
+          <button type="button" class="chip-sm" data-keyword="transit">Transit</button>
+          <button type="button" class="chip-sm" data-keyword="tutoring">Tutoring</button>
+          <button type="button" class="chip-sm" data-keyword="meal">Meal Aid</button>
+          <button type="button" class="chip-sm" data-keyword="emergency">Emergency</button>
+        </div>
+
         <!-- Simple 5-Card Navigation Grid -->
         <div class="home-nav-grid" role="navigation" aria-label="Main sections">
           <button type="button" class="home-nav-card" data-nav="discover">
@@ -402,6 +429,16 @@
               <option value="alpha">Sort: A – Z</option>
             </select>
           </div>
+        </div>
+
+        <div class="keyword-chips catalog-keywords" aria-label="Suggested keywords">
+          <span class="keyword-label">Try:</span>
+          <button type="button" class="chip-sm" data-keyword="scholarship">Scholarship</button>
+          <button type="button" class="chip-sm" data-keyword="free">Free</button>
+          <button type="button" class="chip-sm" data-keyword="grant">Grant</button>
+          <button type="button" class="chip-sm" data-keyword="tutoring">Tutoring</button>
+          <button type="button" class="chip-sm" data-keyword="rent">Rent Relief</button>
+          <button type="button" class="chip-sm" data-keyword="health">Health</button>
         </div>
 
         <!-- Category Chips -->

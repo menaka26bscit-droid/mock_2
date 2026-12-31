@@ -2317,6 +2317,42 @@ button, input, select { font-family: inherit; }
   box-shadow: var(--shadow-xs);
 }
 
+.home-search-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+@media (min-width: 560px) {
+  .home-search-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.home-search-bar .search-input {
+  height: 46px;
+}
+
+.keyword-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.catalog-keywords {
+  margin-top: -4px;
+  margin-bottom: 12px;
+}
+
+.keyword-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
 .home-nav-grid {
   display: grid;
   grid-template-columns: 1fr;

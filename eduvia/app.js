@@ -1530,8 +1530,39 @@
       showToast('All updates restored');
     });
 
-    // Global Escape key
+    function runKeywordSearch(term) {
+      state.filters.category = 'all';
+      state.filters.search = term;
+      searchInput.value = term;
+      renderCategoryChips();
+      renderBenefitsGrid();
+      saveState();
+      if (state.activeView !== 'discover') switchView('discover');
+    }
+
+    const homeSearchForm = document.getElementById('home-search-form');
+    if (homeSearchForm) {
+      homeSearchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const term = document.getElementById('home-search-input').value.trim();
+        runKeywordSearch(term);
+        searchInput.focus();
+      });
+    }
+
+    document.querySelectorAll('[data-keyword]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        runKeywordSearch(chip.getAttribute('data-keyword'));
+      });
+    });
+
+    // Global Escape & quick search '/' shortcut
     document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        if (state.activeView !== 'discover') switchView('discover');
+        searchInput.focus();
+      }
       if (e.key === 'Escape') {
         closeDetailDrawer();
         closeProfileModal();
