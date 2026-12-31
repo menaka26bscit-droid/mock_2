@@ -255,6 +255,21 @@
     if (!skipHash && window.location.hash !== `#${viewId}`) {
       history.replaceState(null, '', `#${viewId}`);
     }
+    const VIEW_TITLES = {
+      home: 'Home',
+      dashboard: 'Student Dashboard',
+      discover: 'Student Benefits',
+      eligibility: 'Eligibility Check',
+      guides: 'Required Documents',
+      activities: 'Activities & Quiz',
+      saved: 'Saved Items',
+      tracker: 'Progress Tracking',
+      login: 'Sign In',
+      register: 'Student Registration'
+    };
+    document.title = VIEW_TITLES[viewId]
+      ? `${VIEW_TITLES[viewId]} — Eduvia`
+      : 'Eduvia — Student Benefits Assistance Platform';
     if (viewId === 'home') renderHome();
     if (viewId === 'dashboard') renderDashboard();
     if (viewId === 'saved') renderSavedItems();
