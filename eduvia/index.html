@@ -61,7 +61,7 @@
   <!-- Desktop / Tablet Top Header -->
   <header class="site-header" role="banner">
     <div class="container header-inner">
-      <a href="#discover" class="brand" data-nav="discover" aria-label="Eduvia Home">
+      <a href="#home" class="brand" data-nav="home" aria-label="Eduvia Home">
         <span class="brand-mark" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
@@ -72,13 +72,15 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <button class="nav-link active" data-nav="discover" type="button">Discover</button>
-        <button class="nav-link" data-nav="eligibility" type="button">Eligibility Match</button>
+        <button class="nav-link active" data-nav="home" type="button">Home</button>
+        <button class="nav-link" data-nav="discover" type="button">Student Benefits</button>
+        <button class="nav-link" data-nav="eligibility" type="button">Eligibility</button>
+        <button class="nav-link" data-nav="guides" type="button">Documents</button>
+        <button class="nav-link" data-nav="activities" type="button">Activities</button>
         <button class="nav-link" data-nav="tracker" type="button">
-          My Tracker
+          Progress
           <span class="nav-badge" id="nav-tracker-count" hidden>0</span>
         </button>
-        <button class="nav-link" data-nav="guides" type="button">Guides</button>
       </nav>
 
       <div class="header-actions">
@@ -106,8 +108,129 @@
   </header>
 
   <main id="main-content" class="main-content">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view active" aria-labelledby="home-heading">
+      <div class="container home-wrap">
+        <div class="home-header">
+          <div>
+            <span class="eyebrow-tag" id="home-term-tag">2026–2027 Student Hub</span>
+            <h1 id="home-heading" class="home-title">Welcome back, <span id="home-first-name">Maya</span></h1>
+            <p class="home-subtitle">Choose where you'd like to start. Everything for your student benefits is one tap away.</p>
+          </div>
+          <div class="home-status-pill" id="home-profile-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="home-profile-summary">Undergraduate &middot; Full-time</span>
+          </div>
+        </div>
+
+        <!-- Simple 5-Card Navigation Grid -->
+        <div class="home-nav-grid" role="navigation" aria-label="Main sections">
+          <button type="button" class="home-nav-card" data-nav="discover">
+            <span class="home-card-icon cat-scholarships" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Student Benefits</span>
+              <span class="home-card-desc">Browse scholarships, tech perks, transit, housing, and wellness aid.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-indigo" id="home-stat-benefits">15 available</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card" data-nav="eligibility">
+            <span class="home-card-icon cat-tech" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Eligibility</span>
+              <span class="home-card-desc">Check what you qualify for with a quick guided match wizard.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-emerald" id="home-stat-matches">0 high matches</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card" data-nav="guides">
+            <span class="home-card-icon cat-housing" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6M8 13h8M8 17h6" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Documents</span>
+              <span class="home-card-desc">Keep your student ID, email, and verification checklist ready.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-amber" id="home-stat-docs">2/6 ready</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card" data-nav="activities">
+            <span class="home-card-icon cat-health" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Activities</span>
+              <span class="home-card-desc">Review recent saves, checklist updates, and upcoming reminders.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-rose" id="home-stat-activities">0 recent</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+
+          <button type="button" class="home-nav-card home-nav-card-wide" data-nav="tracker">
+            <span class="home-card-icon cat-transit" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <path d="m7 14 4-4 4 3 5-6" />
+              </svg>
+            </span>
+            <span class="home-card-body">
+              <span class="home-card-title">Progress</span>
+              <span class="home-card-desc">Track saved benefits from draft to approved and monitor your total estimated savings.</span>
+            </span>
+            <span class="home-card-meta">
+              <span class="pill pill-emerald" id="home-stat-progress">0 tracked</span>
+              <span class="home-card-arrow" aria-hidden="true">&rarr;</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Simple Overall Progress Snapshot -->
+        <div class="home-overview-bar">
+          <div class="overview-info">
+            <h3>Your Readiness Progress</h3>
+            <p id="home-progress-text">Complete your document vault and submit saved applications to unlock more benefits.</p>
+          </div>
+          <div class="overview-meter-wrap">
+            <div class="overview-meter-top">
+              <span>Overall Readiness</span>
+              <strong id="home-readiness-pct">0%</strong>
+            </div>
+            <div class="overview-meter" aria-hidden="true">
+              <div class="overview-meter-fill" id="home-readiness-fill"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-nav="tracker">View Progress</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW: DISCOVER ==================== -->
-    <section id="view-discover" class="view active" aria-labelledby="discover-heading">
+    <section id="view-discover" class="view" aria-labelledby="discover-heading" hidden>
       <!-- Hero & Key Stats -->
       <div class="hero">
         <div class="container hero-grid">
@@ -486,39 +609,81 @@
         </div>
       </div>
     </section>
+    <!-- ==================== VIEW: ACTIVITIES ==================== -->
+    <section id="view-activities" class="view" aria-labelledby="activities-heading" hidden>
+      <div class="container section-pad">
+        <div class="section-header row-between">
+          <div>
+            <span class="eyebrow-tag">Recent Updates</span>
+            <h2 id="activities-heading">Activities</h2>
+            <p>A timeline of your saved benefits, checklist updates, document progress, and profile changes.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-nav="discover">Browse Benefits</button>
+        </div>
+
+        <div class="tracker-tabs" role="tablist" aria-label="Filter activities">
+          <button type="button" class="tracker-tab active" data-afilter="all">All</button>
+          <button type="button" class="tracker-tab" data-afilter="benefit">Benefits</button>
+          <button type="button" class="tracker-tab" data-afilter="document">Documents</button>
+          <button type="button" class="tracker-tab" data-afilter="profile">Profile</button>
+        </div>
+
+        <div id="activities-list" class="activities-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="empty-state" id="activities-empty" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <h3>No activities yet</h3>
+          <p>Start saving benefits or checking off documents to see your activity log here.</p>
+          <button type="button" class="btn btn-primary" data-nav="discover">Explore Student Benefits</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-nav" aria-label="Mobile navigation">
-    <button class="mobile-nav-btn active" data-nav="discover" type="button">
+  <nav class="mobile-nav mobile-nav-5" aria-label="Mobile navigation">
+    <button class="mobile-nav-btn active" data-nav="home" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect width="7" height="7" x="3" y="3" rx="1" />
-        <rect width="7" height="7" x="14" y="3" rx="1" />
-        <rect width="7" height="7" x="14" y="14" rx="1" />
-        <rect width="7" height="7" x="3" y="14" rx="1" />
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5 9.5V20h14V9.5" />
       </svg>
-      <span>Discover</span>
+      <span>Home</span>
     </button>
-    <button class="mobile-nav-btn" data-nav="eligibility" type="button">
+    <button class="mobile-nav-btn" data-nav="discover" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+        <path d="M6 12v5c3 3 9 3 12 0v-5" />
       </svg>
-      <span>Match</span>
+      <span>Benefits</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="guides" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6" />
+      </svg>
+      <span>Docs</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="activities" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+      </svg>
+      <span>Activity</span>
     </button>
     <button class="mobile-nav-btn" data-nav="tracker" type="button">
       <span class="mobile-icon-wrap">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          <path d="M3 3v18h18" />
+          <path d="m7 14 4-4 4 3 5-6" />
         </svg>
         <span class="mobile-badge" id="mobile-tracker-count" hidden>0</span>
       </span>
-      <span>Tracker</span>
-    </button>
-    <button class="mobile-nav-btn" data-nav="guides" type="button">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-      </svg>
-      <span>Guides</span>
+      <span>Progress</span>
     </button>
   </nav>
 

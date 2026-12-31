@@ -31,6 +31,12 @@
       'merit-scholars-grant': { status: 'in-progress', checks: [0] },
       'metro-campus-pass': { status: 'saved', checks: [] }
     },
+    activities: [
+      { id: 'act-1', type: 'benefit', title: 'Approved: Student Developer Pack & Cloud Credits', detail: 'Unlocked $1,200+ in developer tools and cloud perks', time: 'Today, 09:40 AM' },
+      { id: 'act-2', type: 'benefit', title: 'Started: Horizon Academic Merit Scholarship', detail: '1 of 3 checklist items marked ready', time: 'Yesterday' },
+      { id: 'act-3', type: 'document', title: 'Verified Student ID Card ready', detail: 'Added to your Universal Document Vault', time: '2 days ago' },
+      { id: 'act-4', type: 'profile', title: 'Student profile verified', detail: 'Match scores updated for Undergraduate · Full-time', time: '3 days ago' }
+    ],
     docVault: ['edu-email', 'student-id'],
     filters: {
       category: 'all',
@@ -39,7 +45,8 @@
       quick: []
     },
     trackerTab: 'all',
-    activeView: 'discover',
+    activityFilter: 'all',
+    activeView: 'home',
     wizardStep: 1
   };
 
@@ -58,6 +65,7 @@
         profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
         filters: { ...DEFAULT_STATE.filters, ...(parsed.filters || {}) },
         tracker: parsed.tracker || structuredClone(DEFAULT_STATE.tracker),
+        activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_STATE.activities),
         docVault: Array.isArray(parsed.docVault) ? parsed.docVault : [...DEFAULT_STATE.docVault]
       };
     } catch {
@@ -186,11 +194,96 @@
         btn.classList.toggle('active', btn.getAttribute('data-nav') === viewId);
       }
     });
+    if (viewId === 'home') renderHome();
     if (viewId === 'tracker') renderTracker();
     if (viewId === 'guides') renderDocVault();
+    if (viewId === 'activities') renderActivities();
     if (viewId === 'eligibility') syncWizardFromProfile();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     saveState();
+  }
+
+  function logActivity(type, title, detail) {
+    const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    state.activities.unshift({
+      id: 'act-' + Date.now(),
+      type,
+      title,
+      detail,
+      time: `Today, ${time}`
+    });
+    if (state.activities.length > 30) state.activities.length = 30;
+    saveState();
+  }
+
+  function renderHome() {
+    const p = state.profile;
+    const first = p.name.split(/\s+/)[0] || 'Student';
+    const degreeMap = {
+      undergraduate: 'Undergraduate',
+      graduate: 'Graduate',
+      phd: 'Doctoral',
+      highschool: 'Incoming Student'
+    };
+    const enrollText = p.enrollment === 'full-time' ? 'Full-time' : 'Part-time';
+    const intlText = p.residency === 'international' ? ' · International' : '';
+
+    document.getElementById('home-first-name').textContent = first;
+    document.getElementById('home-profile-summary').textContent = `${degreeMap[p.degree] || p.degree} · ${enrollText}${intlText}`;
+
+    const highMatches = BENEFITS.filter((b) => computeMatch(b) >= 80).length;
+    const trackedCount = Object.keys(state.tracker).length;
+    const approvedCount = Object.values(state.tracker).filter((t) => t.status === 'approved').length;
+    const docsReady = state.docVault.length;
+    const docsTotal = DOCUMENTS.length || 1;
+
+    document.getElementById('home-stat-benefits').textContent = `${BENEFITS.length} available`;
+    document.getElementById('home-stat-matches').textContent = `${highMatches} high matches`;
+    document.getElementById('home-stat-docs').textContent = `${docsReady}/${docsTotal} ready`;
+    document.getElementById('home-stat-activities').textContent = `${state.activities.length} logged`;
+    document.getElementById('home-stat-progress').textContent = approvedCount > 0
+      ? `${approvedCount} approved · ${trackedCount} tracked`
+      : `${trackedCount} tracked`;
+
+    const docRatio = docsReady / docsTotal;
+    const trackRatio = Math.min(1, trackedCount / 4);
+    const pct = Math.round((docRatio * 0.55 + trackRatio * 0.45) * 100);
+    document.getElementById('home-readiness-pct').textContent = `${pct}%`;
+    document.getElementById('home-readiness-fill').style.width = `${pct}%`;
+    document.getElementById('home-progress-text').textContent =
+      pct >= 80
+        ? 'Great momentum! You are well prepared to claim your top student benefits.'
+        : 'Complete your document vault and track saved benefits to raise your readiness.';
+  }
+
+  function renderActivities() {
+    document.querySelectorAll('[data-afilter]').forEach((tab) => {
+      tab.classList.toggle('active', tab.getAttribute('data-afilter') === state.activityFilter);
+    });
+    const listEl = document.getElementById('activities-list');
+    const emptyEl = document.getElementById('activities-empty');
+    const filtered = state.activityFilter === 'all'
+      ? state.activities
+      : state.activities.filter((a) => a.type === state.activityFilter);
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '';
+      emptyEl.hidden = false;
+      return;
+    }
+    emptyEl.hidden = true;
+    listEl.innerHTML = filtered.map((a) => `
+      <article class="activity-row">
+        <div class="activity-main">
+          <span class="activity-dot ${esc(a.type)}" aria-hidden="true"></span>
+          <div>
+            <p class="activity-title">${esc(a.title)}</p>
+            <p class="activity-detail">${esc(a.detail)}</p>
+          </div>
+        </div>
+        <span class="activity-time">${esc(a.time)}</span>
+      </article>
+    `).join('');
   }
 
   // ---------- Header & Hero Stats ----------
@@ -404,15 +497,19 @@
     if (!benefit) return;
     if (state.tracker[id]) {
       delete state.tracker[id];
-      showToast(`Removed "${benefit.title}" from tracker`);
+      logActivity('benefit', `Removed: ${benefit.title}`, 'Removed from your Progress tracker');
+      showToast(`Removed "${benefit.title}" from progress`);
     } else {
       state.tracker[id] = { status: 'saved', checks: [] };
-      showToast(`Saved "${benefit.title}" to My Tracker`);
+      logActivity('benefit', `Saved: ${benefit.title}`, `${benefit.valueLabel} · Added to your Progress tracker`);
+      showToast(`Saved "${benefit.title}" to Progress`);
     }
     saveState();
     renderSummary();
+    renderHome();
     renderBenefitsGrid();
     if (state.activeView === 'tracker') renderTracker();
+    if (state.activeView === 'activities') renderActivities();
     if (activeBenefitId === id) updateDrawerSaveButton(id);
   }
 
@@ -583,7 +680,7 @@
       </div>
     `;
 
-    document.querySelectorAll('.tracker-tab').forEach((tab) => {
+    document.querySelectorAll('[data-tstatus]').forEach((tab) => {
       tab.classList.toggle('active', tab.getAttribute('data-tstatus') === state.trackerTab);
     });
 
@@ -668,12 +765,18 @@
     list.querySelectorAll('[data-doc-id]').forEach((input) => {
       input.addEventListener('change', () => {
         const id = input.getAttribute('data-doc-id');
+        const doc = DOCUMENTS.find((d) => d.id === id);
         const set = new Set(state.docVault);
-        if (input.checked) set.add(id);
-        else set.delete(id);
+        if (input.checked) {
+          set.add(id);
+          if (doc) logActivity('document', `Document ready: ${doc.title}`, 'Checked off in your Document Vault');
+        } else {
+          set.delete(id);
+        }
         state.docVault = Array.from(set);
         saveState();
         renderDocVault();
+        renderHome();
       });
     });
   }
@@ -905,10 +1008,19 @@
     });
 
     // Tracker tabs
-    document.querySelectorAll('.tracker-tab').forEach((tab) => {
+    document.querySelectorAll('[data-tstatus]').forEach((tab) => {
       tab.addEventListener('click', () => {
         state.trackerTab = tab.getAttribute('data-tstatus');
         renderTracker();
+        saveState();
+      });
+    });
+
+    // Activity filter tabs
+    document.querySelectorAll('[data-afilter]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.activityFilter = tab.getAttribute('data-afilter');
+        renderActivities();
         saveState();
       });
     });
@@ -954,8 +1066,10 @@
       state.profile.degree = document.getElementById('prof-degree').value;
       state.profile.enrollment = document.getElementById('prof-enrollment').value;
       state.profile.residency = document.getElementById('prof-residency').value;
+      logActivity('profile', 'Updated student profile', `${state.profile.degree} · ${state.profile.enrollment}`);
       saveState();
       renderSummary();
+      renderHome();
       renderBenefitsGrid();
       closeProfileModal();
       showToast('Profile saved & match scores updated');
@@ -1063,10 +1177,12 @@
     applyTheme(state.theme);
     bindEvents();
     renderSummary();
+    renderHome();
     renderCategoryChips();
     renderBenefitsGrid();
     renderDocVault();
-    switchView(state.activeView || 'discover');
+    renderActivities();
+    switchView(state.activeView || 'home');
     initSplashScreen();
   }
 
