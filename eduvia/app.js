@@ -2066,6 +2066,7 @@
   let quizIndex = 0;
   let quizScore = 0;
   let quizAnswered = false;
+  let quizHistory = [];
 
   function renderQuiz() {
     const body = document.getElementById('quiz-body');
@@ -2077,19 +2078,65 @@
 
     if (quizIndex >= QUIZ.length) {
       if (fill) fill.style.width = '100%';
-      const badge = quizScore === QUIZ.length
+      const pct = Math.round((quizScore / QUIZ.length) * 100);
+      const wrongCount = QUIZ.length - quizScore;
+      const badge = pct === 100
         ? 'Eduvia Champion'
-        : quizScore >= 4
+        : pct >= 70
           ? 'Smart Scholar'
           : 'Benefits Explorer';
+      const feedbackMsg = pct === 100
+        ? 'Outstanding! You have complete awareness of student benefits, eligibility rules, and preparation steps.'
+        : pct >= 70
+          ? 'Great job! You understand most student benefit essentials. Review the explanations below to lock in the rest.'
+          : 'Good start! Read through the correct answers and feedback below to discover benefits you may be missing.';
+
+      const reviewHtml = quizHistory.map((h, i) => `
+        <div class="quiz-review-item ${h.isRight ? 'is-correct' : 'is-wrong'}">
+          <div class="quiz-review-head">
+            <span class="quiz-review-qnum">Question ${i + 1}</span>
+            <span class="pill ${h.isRight ? 'pill-emerald' : 'pill-rose'}">${h.isRight ? 'Correct' : 'Incorrect'}</span>
+          </div>
+          <p class="quiz-review-q">${esc(h.q)}</p>
+          <p class="quiz-review-ans">
+            <strong>Your answer:</strong> ${String.fromCharCode(65 + h.chosen)}. ${esc(h.chosenText)}
+          </p>
+          ${!h.isRight ? `<p class="quiz-review-correct"><strong>Correct answer:</strong> ${String.fromCharCode(65 + h.answer)}. ${esc(h.correctText)}</p>` : ''}
+          <p class="quiz-review-fact"><strong>Feedback:</strong> ${esc(h.fact)}</p>
+        </div>
+      `).join('');
+
       body.innerHTML = `
         <div class="quiz-summary">
           <span class="pill pill-emerald" style="margin-bottom:10px;">${badge}</span>
-          <h4>You scored ${quizScore} out of ${QUIZ.length}!</h4>
-          <p>Great job strengthening your student benefits awareness. Revisit your Student Benefits and Document Checklist anytime to claim what you qualify for.</p>
+          <h4>Activity Results: ${quizScore} out of ${QUIZ.length} (${pct}%)</h4>
+          <p>${feedbackMsg}</p>
+
+          <div class="quiz-results-metrics">
+            <div class="quiz-metric-tile">
+              <strong>${quizScore}/${QUIZ.length}</strong>
+              <span>Total Score</span>
+            </div>
+            <div class="quiz-metric-tile is-good">
+              <strong>${quizScore}</strong>
+              <span>Correct</span>
+            </div>
+            <div class="quiz-metric-tile is-miss">
+              <strong>${wrongCount}</strong>
+              <span>Incorrect</span>
+            </div>
+          </div>
+
           <div class="register-success-actions">
             <button type="button" class="btn btn-secondary" id="quiz-retake-btn">Retake Quiz</button>
             <button type="button" class="btn btn-primary" data-quiz-explore="discover">Explore Benefits</button>
+          </div>
+        </div>
+
+        <div class="quiz-review-wrap">
+          <h5 class="quiz-review-title">Answer Review &amp; Feedback</h5>
+          <div class="quiz-review-list">
+            ${reviewHtml}
           </div>
         </div>
       `;
@@ -2097,6 +2144,7 @@
         quizIndex = 0;
         quizScore = 0;
         quizAnswered = false;
+        quizHistory = [];
         renderQuiz();
       });
       body.querySelector('[data-quiz-explore]').addEventListener('click', () => switchView('discover'));
@@ -2126,6 +2174,16 @@
         const isRight = chosen === item.answer;
         if (isRight) quizScore += 1;
 
+        quizHistory.push({
+          q: item.q,
+          chosen,
+          chosenText: item.options[chosen],
+          answer: item.answer,
+          correctText: item.options[item.answer],
+          isRight,
+          fact: item.fact
+        });
+
         body.querySelectorAll('[data-qopt]').forEach((b, i) => {
           b.disabled = true;
           if (i === item.answer) b.classList.add('correct');
@@ -2134,7 +2192,7 @@
 
         document.getElementById('quiz-feedback-wrap').innerHTML = `
           <div class="quiz-feedback">
-            <strong>${isRight ? 'Correct!' : 'Good try!'}</strong> ${esc(item.fact)}
+            <strong>${isRight ? 'Correct!' : 'Incorrect — Correct answer is ' + String.fromCharCode(65 + item.answer) + '.'}</strong> ${esc(item.fact)}
           </div>`;
 
         const nextWrap = document.getElementById('quiz-next-wrap');
