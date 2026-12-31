@@ -13,6 +13,51 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
+  <!-- ==================== SPLASH SCREEN ==================== -->
+  <div class="splash-screen" id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title" aria-describedby="splash-welcome">
+    <div class="splash-bg-orb splash-orb-1" aria-hidden="true"></div>
+    <div class="splash-bg-orb splash-orb-2" aria-hidden="true"></div>
+    <div class="splash-bg-orb splash-orb-3" aria-hidden="true"></div>
+
+    <div class="splash-content">
+      <div class="splash-logo-wrap" aria-hidden="true">
+        <div class="splash-logo-ring"></div>
+        <div class="splash-logo-mark">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+      </div>
+
+      <span class="splash-eyebrow">Student Benefits Platform</span>
+      <h1 id="splash-title" class="splash-brand">Eduvia</h1>
+      <p class="splash-tagline">Your smarter path to every student benefit.</p>
+      <p id="splash-welcome" class="splash-welcome">
+        Welcome! Discover scholarships, software credits, transit passes, and campus support tailored to your student profile.
+      </p>
+
+      <div class="splash-pills" aria-hidden="true">
+        <span class="splash-pill">Scholarships &amp; Aid</span>
+        <span class="splash-pill">Tech &amp; Cloud Perks</span>
+        <span class="splash-pill">Transit &amp; Wellness</span>
+      </div>
+
+      <div class="splash-actions">
+        <button type="button" class="splash-cta" id="splash-start-btn">
+          Get Started
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </button>
+        <div class="splash-loader" aria-hidden="true">
+          <div class="splash-loader-bar" id="splash-loader-bar"></div>
+        </div>
+        <span class="splash-hint" id="splash-hint">Preparing your personalized hub&hellip;</span>
+      </div>
+    </div>
+  </div>
+
   <!-- Desktop / Tablet Top Header -->
   <header class="site-header" role="banner">
     <div class="container header-inner">

@@ -1750,6 +1750,304 @@ button, input, select { font-family: inherit; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ==================== Splash Screen ==================== */
+body.splash-active {
+  overflow: hidden;
+}
+
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 48%, #312e81 100%);
+  color: #f8fafc;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 420ms cubic-bezier(0.4, 0, 0.2, 1), visibility 420ms ease;
+}
+
+.splash-screen.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.45;
+  pointer-events: none;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+
+.splash-orb-1 {
+  width: 340px;
+  height: 340px;
+  background: #6366f1;
+  top: -80px;
+  left: -80px;
+}
+
+.splash-orb-2 {
+  width: 300px;
+  height: 300px;
+  background: #10b981;
+  bottom: -70px;
+  right: -60px;
+  opacity: 0.3;
+  animation-delay: -3s;
+}
+
+.splash-orb-3 {
+  width: 240px;
+  height: 240px;
+  background: #8b5cf6;
+  top: 40%;
+  right: 12%;
+  opacity: 0.26;
+  animation-delay: -5s;
+}
+
+.splash-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 28px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.4);
+  animation: splashRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-logo-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+
+.splash-logo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(129, 140, 248, 0.65), rgba(52, 211, 153, 0.55));
+  filter: blur(12px);
+  opacity: 0.7;
+  animation: ringPulse 2.6s ease-in-out infinite;
+}
+
+.splash-logo-mark {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #8b5cf6 100%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 14px 36px rgba(79, 70, 229, 0.5);
+  animation: logoPop 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #a5b4fc;
+  margin-bottom: 8px;
+}
+
+.splash-brand {
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 6vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, #ffffff 30%, #c7d2fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.splash-tagline {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.5vw, 1.18rem);
+  font-weight: 600;
+  color: #e0e7ff;
+  margin-bottom: 12px;
+}
+
+.splash-welcome {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: rgba(226, 232, 240, 0.85);
+  max-width: 400px;
+  margin-bottom: 22px;
+}
+
+.splash-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.splash-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.splash-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.splash-cta {
+  width: 100%;
+  max-width: 240px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.45);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.splash-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(99, 102, 241, 0.55);
+  filter: brightness(1.06);
+}
+
+.splash-cta:active {
+  transform: translateY(0);
+}
+
+.splash-cta:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 3px;
+}
+
+.splash-loader {
+  width: 180px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.splash-loader-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #818cf8, #34d399);
+  transition: width 3200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-hint {
+  font-size: 0.78rem;
+  color: rgba(203, 213, 225, 0.75);
+}
+
+@media (max-width: 480px) {
+  .splash-content {
+    padding: 30px 20px;
+    border-radius: 22px;
+  }
+  .splash-logo-wrap {
+    width: 84px;
+    height: 84px;
+  }
+  .splash-logo-mark {
+    width: 74px;
+    height: 74px;
+    border-radius: 20px;
+  }
+}
+
+@keyframes splashRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes logoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes ringPulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(18px, -16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

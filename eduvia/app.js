@@ -1008,6 +1008,56 @@
     });
   }
 
+  // ---------- Splash Screen ----------
+  let splashTimer = null;
+
+  function initSplashScreen() {
+    const splash = document.getElementById('splash-screen');
+    if (!splash) return;
+
+    const startBtn = document.getElementById('splash-start-btn');
+    const bar = document.getElementById('splash-loader-bar');
+    const hint = document.getElementById('splash-hint');
+
+    document.body.classList.add('splash-active');
+
+    const dismiss = () => {
+      if (splash.classList.contains('is-leaving')) return;
+      if (splashTimer) {
+        clearTimeout(splashTimer);
+        splashTimer = null;
+      }
+      splash.classList.add('is-leaving');
+      document.body.classList.remove('splash-active');
+      setTimeout(() => {
+        splash.hidden = true;
+      }, 440);
+    };
+
+    if (bar) {
+      requestAnimationFrame(() => {
+        bar.style.width = '100%';
+      });
+    }
+
+    splashTimer = setTimeout(() => {
+      if (hint) hint.textContent = 'Ready to explore!';
+      dismiss();
+    }, 3400);
+
+    if (startBtn) {
+      startBtn.addEventListener('click', dismiss);
+    }
+
+    const onEsc = (e) => {
+      if (e.key === 'Escape' && !splash.hidden) {
+        dismiss();
+        document.removeEventListener('keydown', onEsc);
+      }
+    };
+    document.addEventListener('keydown', onEsc);
+  }
+
   // ---------- Init ----------
   function init() {
     applyTheme(state.theme);
@@ -1017,6 +1067,7 @@
     renderBenefitsGrid();
     renderDocVault();
     switchView(state.activeView || 'discover');
+    initSplashScreen();
   }
 
   document.addEventListener('DOMContentLoaded', init);
